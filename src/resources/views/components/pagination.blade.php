@@ -2,8 +2,8 @@
 
 @if ($paginator->hasPages())
     <nav aria-label="Halaman" class="mt-4 flex items-center justify-between gap-4 text-sm">
-        <p class="text-stone-600">Halaman {{ $paginator->currentPage() }} dari {{ $paginator->lastPage() }}</p>
-        <div class="flex gap-4 font-medium text-teal-800">
+        <p class="text-muted">Halaman {{ $paginator->currentPage() }} dari {{ $paginator->lastPage() }}</p>
+        <div class="flex gap-4 font-semibold text-primary">
             @if ($paginator->previousPageUrl())
                 <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="flex min-h-11 items-center hover:underline">Sebelumnya</a>
             @endif

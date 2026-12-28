@@ -6,16 +6,43 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-ink: #0b2e2b;
+    --color-primary: #0e5c55;
+    --color-cream: #f6f1e7;
+    --color-accent: #f2c14e;
+    --color-muted: #4a615e;
+    --color-line: #ece6d8;
+    --color-field: #b9c9c5;
+    --color-cell: #fbf8f2;
+    --color-success-soft: #e3efec;
+    --color-danger: #b4472f;
+    --color-danger-soft: #f3dad3;
+    /* #b4472f di atas #f3dad3 hanya 4,1:1; teks di latar itu memakai warna ini agar lolos WCAG AA. */
+    --color-danger-ink: #8e3522;
+
+    --radius-card: 1.375rem;
+    --radius-control: 0.8125rem;
+
+    --shadow-card: 0 16px 32px -12px rgb(11 46 43 / 0.22);
 }
 
-.animasi-hero [data-animasi-hero] {
-    opacity: 0;
+@layer base {
+    :focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 2px;
+    }
+
+    ::placeholder {
+        color: var(--color-muted);
+        opacity: 1;
+    }
 }
 
 @media print {
-    [data-animasi-hero],
-    [data-animasi-kartu] {
+    [data-animasi] {
         opacity: 1 !important;
         transform: none !important;
+        clip-path: none !important;
     }
 }

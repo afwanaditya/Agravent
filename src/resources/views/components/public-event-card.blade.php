@@ -1,16 +1,22 @@
-@props(['event'])
+@props(['event', 'animation' => 'baris'])
 
-<li data-animasi-kartu class="group relative flex overflow-hidden rounded-lg border border-stone-200 bg-white transition-shadow duration-300 focus-within:border-teal-800 hover:border-teal-800 hover:shadow-lg hover:shadow-teal-950/10 sm:flex-col">
-    <div class="relative w-28 shrink-0 self-stretch overflow-hidden bg-stone-100 sm:aspect-[4/3] sm:w-full">
-        <x-event-poster :event="$event" :promotion="$event->livePromotion()" class="absolute inset-0 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
-    </div>
-    <div class="min-w-0 flex-1 p-4">
-        <x-public-event-label :event="$event" class="mb-2" />
-        <h3 class="text-lg leading-snug font-semibold wrap-break-word">
-            <a href="{{ route('portal.event', $event) }}" class="outline-none after:absolute after:inset-0">{{ $event->nama_event }}</a>
-        </h3>
-        <p @class(['mt-2 font-medium', 'text-teal-800' => ! $event->isCancelled(), 'text-stone-600 line-through' => $event->isCancelled()])>{{ $event->dateRangeLabel() }}</p>
-        <p class="mt-1 text-sm text-stone-700">{{ $event->location->nama_lokasi }}</p>
-        <p class="mt-1 text-sm text-stone-600">{{ $event->category->nama_kategori }}</p>
-    </div>
+<li data-animasi="{{ $animation }}" class="min-w-0">
+    <a href="{{ route('portal.event', $event) }}" class="flex h-full flex-col overflow-hidden rounded-card bg-white transition-[translate,box-shadow] duration-350 hover:shadow-card motion-safe:hover:-translate-y-1.5">
+        <div class="relative h-[190px] shrink-0">
+            <x-event-poster :event="$event" :promotion="$event->livePromotion()" />
+            <div class="absolute bottom-3 left-3 rounded-xl bg-cream px-3 py-2 text-ink">
+                <span class="block text-3xl leading-none font-bold tracking-[-0.04em] tabular-nums">{{ $event->tanggal_mulai->day }}</span>
+                <span class="mt-0.5 block text-xs font-medium">{{ $event->tanggal_mulai->locale('id')->translatedFormat('M Y') }}</span>
+            </div>
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+            <div class="flex flex-wrap gap-2">
+                <span class="inline-flex items-center rounded-full bg-success-soft px-3 py-1 text-sm font-semibold text-primary">{{ $event->category->nama_kategori }}</span>
+                <x-public-event-label :event="$event" />
+            </div>
+            <h3 class="mt-3 text-xl leading-snug font-semibold tracking-[-0.02em] wrap-break-word">{{ $event->nama_event }}</h3>
+            <p @class(['mt-2 text-sm font-medium', 'line-through' => $event->isCancelled()])>{{ $event->dateRangeLabel() }}</p>
+            <p class="mt-1 text-sm text-muted">{{ $event->location->nama_lokasi }}</p>
+        </div>
+    </a>
 </li>

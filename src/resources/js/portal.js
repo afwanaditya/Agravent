@@ -3,42 +3,83 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const root = document.documentElement;
+const select = (name) => [...document.querySelectorAll(`[data-animasi="${name}"]`)];
 
-gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    // Kelas ini dipasang di <head> dan dilepas jika skrip ini terlambat dimuat;
-    // tanpa kelas itu judul sudah terlihat, jadi tidak dianimasikan ulang.
-    if (root.classList.contains('animasi-hero')) {
-        const hero = document.querySelectorAll('[data-animasi-hero]');
+const animateOpening = () => {
+    const [photo] = select('foto');
+    const [poster] = select('tirai');
+    const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-        if (hero.length > 0) {
-            gsap.fromTo(
-                hero,
-                { opacity: 0, y: 16 },
-                { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out', stagger: 0.08, clearProps: 'opacity,transform' },
-            );
-        }
-
-        root.classList.remove('animasi-hero');
+    if (photo) {
+        timeline.fromTo(
+            photo,
+            { scale: 1.12 },
+            { scale: 1, duration: 2.4, ease: 'expo.out', clearProps: 'transform' },
+            0,
+        );
     }
 
-    // Kartu yang sudah terlihat saat halaman dibuka dibiarkan agar tidak berkedip.
-    const cards = [...document.querySelectorAll('[data-animasi-kartu]')].filter(
-        (card) => card.getBoundingClientRect().top > window.innerHeight,
-    );
+    if (poster) {
+        timeline.fromTo(
+            poster,
+            { opacity: 1, clipPath: 'inset(0% 0% 0% 100%)' },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut', clearProps: 'opacity,clipPath' },
+            0,
+        );
+    }
 
-    if (cards.length > 0) {
-        gsap.set(cards, { opacity: 0, y: 24 });
+    [['hero', 28, 0.9, poster ? 0.6 : 0], ['sorotan', 28, 0.7, 0.6]].forEach(([name, y, duration, position]) => {
+        const elements = select(name);
 
-        ScrollTrigger.batch(cards, {
-            start: 'top 92%',
+        if (elements.length > 0) {
+            timeline.fromTo(
+                elements,
+                { opacity: 0, y },
+                { opacity: 1, y: 0, duration, stagger: 0.08, clearProps: 'opacity,transform' },
+                position,
+            );
+        }
+    });
+};
+
+gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    // Tanda ini hilang jika skrip terlambat dimuat; halaman sudah terlihat dan tidak dianimasikan ulang.
+    const initialState = document.getElementById('keadaan-awal-animasi');
+
+    if (initialState) {
+        animateOpening();
+        initialState.remove();
+    }
+
+    const bars = select('bar');
+
+    if (bars.length > 0) {
+        gsap.from(bars, {
+            scaleX: 0,
+            transformOrigin: 'left center',
+            duration: 0.8,
+            ease: 'power3.out',
+            stagger: 0.03,
+            clearProps: 'transform,transformOrigin',
+            scrollTrigger: { trigger: '#kalender', start: 'top 75%', once: true },
+        });
+    }
+
+    // Baris yang sudah terlihat saat halaman dibuka dibiarkan agar tidak berkedip.
+    const rows = select('baris').filter((row) => row.getBoundingClientRect().top > window.innerHeight);
+
+    if (rows.length > 0) {
+        gsap.set(rows, { opacity: 0, y: 24 });
+
+        ScrollTrigger.batch(rows, {
+            start: 'top 94%',
             once: true,
             onEnter: (batch) =>
                 gsap.to(batch, {
                     opacity: 1,
                     y: 0,
-                    duration: 0.5,
-                    ease: 'power2.out',
+                    duration: 0.6,
+                    ease: 'power3.out',
                     stagger: 0.08,
                     clearProps: 'opacity,transform',
                 }),
@@ -52,6 +93,28 @@ document.querySelectorAll('[data-form-pencarian]').forEach((form) => {
         for (const [name, value] of [...formData]) {
             if (value === '') {
                 formData.delete(name);
+            }
+        }
+    });
+});
+
+// Tombol bagikan butuh JavaScript, jadi baru ditampilkan di sini.
+document.querySelectorAll('[data-bagikan]').forEach((button) => {
+    const status = document.querySelector('[data-bagikan-status]');
+    const url = button.dataset.bagikan;
+
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+        try {
+            if (navigator.share) {
+                await navigator.share({ title: document.title, url });
+            } else {
+                await navigator.clipboard.writeText(url);
+                status.textContent = 'Tautan disalin.';
+            }
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                window.prompt('Salin tautan ini:', url);
             }
         }
     });

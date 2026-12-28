@@ -1,7 +1,11 @@
-@props(['event'])
+@props(['event', 'showsScheduled' => false])
+
+@php($classes = 'inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap')
 
 @if ($event->isCancelled())
-    <span {{ $attributes->class('inline-block rounded bg-red-700 px-2.5 py-1 text-sm font-semibold text-white') }}>Dibatalkan</span>
+    <span {{ $attributes->class([$classes, 'bg-danger-soft text-danger-ink']) }}>Dibatalkan</span>
 @elseif ($event->hasChangedSchedule())
-    <span {{ $attributes->class('inline-block rounded bg-amber-300 px-2.5 py-1 text-sm font-semibold text-amber-950') }}>Jadwal Berubah</span>
+    <span {{ $attributes->class([$classes, 'bg-accent text-ink']) }}>Jadwal Berubah</span>
+@elseif ($showsScheduled)
+    <span {{ $attributes->class([$classes, 'bg-success-soft text-primary']) }}>Terjadwal</span>
 @endif
