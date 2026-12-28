@@ -4,3 +4,4 @@ agravent-backup-*
 *.dump
 .vercel
 .env*
+*:Zone.Identifier
