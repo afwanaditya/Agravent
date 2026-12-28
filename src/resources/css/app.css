@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+.animasi-hero [data-animasi-hero] {
+    opacity: 0;
+}
+
+@media print {
+    [data-animasi-hero],
+    [data-animasi-kartu] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

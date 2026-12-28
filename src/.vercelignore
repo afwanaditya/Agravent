@@ -1,0 +1,26 @@
+# Berkas ini menggantikan .gitignore saat `vercel deploy`, jadi rahasia dan data pribadi harus disebut di sini.
+.git
+.env
+.env.*
+.vercel
+auth.json
+node_modules
+vendor
+/tests
+/storage
+/bootstrap/cache
+/public/build
+/public/hot
+/public/storage
+/public/fonts-manifest.dev.json
+/database/*.sqlite*
+.phpunit.cache
+.phpunit.result.cache
+phpunit.xml
+boost.json
+*.md
+.idea
+.vscode
+.cursor
+.codex
+.DS_Store

@@ -1,0 +1,7 @@
+.git
+src/vendor
+src/node_modules
+src/storage
+backups
+**/agravent-backup-*
+**/*.dump

@@ -1,0 +1,77 @@
+services:
+  app:
+    build: &app-build
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: agravent-app
+    container_name: agravent-app
+    volumes:
+      - ./src:/var/www/html
+      - backup_data:/backups
+    restart: unless-stopped
+
+  # Menjalankan jadwal Laravel, termasuk backup harian. Mati secara bawaan dan
+  # hanya dinyalakan di satu komputer utama, agar backup tidak dibuat berkali-kali:
+  #   docker compose --profile scheduler up -d
+  scheduler:
+    profiles: [scheduler]
+    build: *app-build
+    image: agravent-app
+    container_name: agravent-scheduler
+    command: php artisan schedule:work
+    init: true
+    volumes:
+      - ./src:/var/www/html
+      - backup_data:/backups
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  # Target simulasi restore. Isinya dihapus setiap kali simulasi dijalankan.
+  db-uji:
+    image: postgres:17-alpine
+    container_name: agravent-db-uji
+    environment:
+      POSTGRES_DB: agravent_uji
+      POSTGRES_USER: agravent_uji
+      POSTGRES_PASSWORD: agravent_uji
+    volumes:
+      - db_uji_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agravent_uji -d agravent_uji"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  web:
+    image: nginx:1.27-alpine
+    container_name: agravent-web
+    ports:
+      - "8000:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  node:
+    image: node:22-alpine
+    container_name: agravent-node
+    working_dir: /var/www/html
+    volumes:
+      - ./src:/var/www/html
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev"
+    depends_on:
+      - app
+
+# "docker compose down -v" menghapus volume ini, termasuk semua arsip backup.
+volumes:
+  backup_data:
+  db_uji_data:

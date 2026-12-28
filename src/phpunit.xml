@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <!-- Database uji lokal di container db-uji. Jangan pernah diarahkan ke Supabase: tes menghapus semua tabel. -->
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_HOST" value="db-uji" force="true"/>
+        <env name="DB_PORT" value="5432" force="true"/>
+        <env name="DB_DATABASE" value="agravent_test" force="true"/>
+        <env name="DB_USERNAME" value="agravent_uji" force="true"/>
+        <env name="DB_PASSWORD" value="agravent_uji" force="true"/>
+        <env name="DB_URL" value="" force="true"/>
+        <env name="DB_UJI_HOST" value="db-uji" force="true"/>
+        <env name="DB_UJI_DATABASE" value="agravent_test_restore" force="true"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SUPABASE_S3_ENDPOINT" value="http://127.0.0.1:1" force="true"/>
+        <env name="SUPABASE_S3_REGION" value="uji" force="true"/>
+        <env name="SUPABASE_S3_KEY" value="uji" force="true"/>
+        <env name="SUPABASE_S3_SECRET" value="uji" force="true"/>
+        <env name="SUPABASE_PUBLIC_URL" value="https://berkas.test/agravent-public" force="true"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

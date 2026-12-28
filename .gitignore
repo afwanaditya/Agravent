@@ -1,0 +1,6 @@
+# Arsip backup berisi data pribadi dan hash password; jangan pernah di-commit
+backups/
+agravent-backup-*
+*.dump
+.vercel
+.env*

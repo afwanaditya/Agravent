@@ -1,0 +1,133 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AuditLog;
+use App\Models\Event;
+use App\Models\EventPromotion;
+use App\Models\PermitApplication;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use Tests\AuthTestCase;
+
+#[Group('KF-14')]
+class PortalTest extends AuthTestCase
+{
+    public function test_guest_sees_only_published_and_cancelled_events(): void
+    {
+        foreach (array_keys(Event::STATUS_LABELS) as $status) {
+            $events[$status] = Event::factory()->create(['nama_event' => "Acara {$status}", 'status_event' => $status]);
+        }
+
+        $page = $this->get('/?bulan=2027-05')->assertOk()->assertSee('Mei 2027')->assertSee('Masuk')->assertSee(route('login'));
+
+        foreach ($events as $status => $event) {
+            $isPublic = in_array($status, ['terpublikasi', 'dibatalkan'], true);
+            $isPublic ? $page->assertSee("Acara {$status}") : $page->assertDontSee("Acara {$status}");
+            $this->get("/event/{$event->id_event}")->assertStatus($isPublic ? 200 : 404);
+        }
+
+        $this->get('/event/999999')->assertNotFound();
+    }
+
+    public function test_hidden_event_is_also_404_for_logged_in_staff(): void
+    {
+        $event = Event::factory()->create();
+
+        $this->actingAs($this->createUser('staf_dinas'))->get(route('portal.event', $event))->assertNotFound();
+        $this->get('/')->assertOk()->assertSee('Dashboard');
+    }
+
+    public function test_calendar_bars_span_weeks_and_neighbouring_months(): void
+    {
+        $event = Event::factory()->create([
+            'status_event' => 'terpublikasi',
+            'tanggal_mulai' => '2027-05-29',
+            'tanggal_selesai' => '2027-06-02',
+        ]);
+
+        foreach (['2027-05', '2027-06'] as $month) {
+            $this->get("/?bulan={$month}")
+                ->assertSee('grid-column: 1 / span 3', false)
+                ->assertSee('29 Mei – 2 Juni 2027');
+        }
+
+        $this->get('/?bulan=2027-05')->assertSee('grid-column: 6 / span 2', false);
+        $this->get('/?bulan=2027-07')->assertDontSee($event->nama_event)->assertSee('Belum ada event pada bulan ini.');
+        $this->get('/?bulan=2027-04')->assertSee('Lihat event Mei 2027')->assertSee(route('beranda', ['bulan' => '2027-05']));
+    }
+
+    #[DataProvider('invalidMonths')]
+    public function test_invalid_month_falls_back_to_current_month(string $query): void
+    {
+        $this->travelTo('2027-05-31 18:00:00');
+
+        $this->get("/?{$query}")->assertOk()->assertSee('Juni 2027');
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidMonths(): array
+    {
+        return ['kosong' => [''], 'bulan 13' => ['bulan=2027-13'], 'array' => ['bulan[]=2027-01']];
+    }
+
+    public function test_detail_uses_live_promotion_and_falls_back_to_event_data(): void
+    {
+        $event = Event::factory()->create([
+            'status_event' => 'terpublikasi',
+            'nama_event' => 'Nama asli',
+            'deskripsi' => 'Deskripsi asli',
+        ]);
+        $promotion = EventPromotion::factory()->create([
+            'id_event' => $event->id_event,
+            'judul_promosi' => 'Judul promosi',
+            'deskripsi_publik' => 'Deskripsi publik',
+            'info_pelaksanaan' => 'Tiket gratis',
+            'poster_path' => 'poster/contoh.webp',
+        ]);
+        $url = route('portal.event', $event);
+
+        foreach (['draf', 'nonaktif'] as $status) {
+            $promotion->update(['status_publikasi' => $status]);
+            $this->get($url)->assertSee('Nama asli')->assertSee('Deskripsi asli')->assertSee($event->location->alamat)
+                ->assertSee('1–3 Mei 2027')->assertSee('09:00–17:00 WIB')
+                ->assertDontSee('Judul promosi')->assertDontSee('Tiket gratis')->assertDontSee('contoh.webp');
+            $this->get('/?bulan=2027-05')->assertDontSee('contoh.webp');
+        }
+
+        $promotion->update(['status_publikasi' => 'tayang']);
+        $this->get($url)->assertSee('Judul promosi')->assertSee('Deskripsi publik')->assertSee('Tiket gratis')
+            ->assertSee($promotion->posterUrl())->assertDontSee('Deskripsi asli');
+        $this->get('/?bulan=2027-05')->assertSee($promotion->posterUrl());
+    }
+
+    public function test_changed_and_cancelled_events_show_label_and_reason(): void
+    {
+        $event = Event::factory()->create(['status_event' => 'terpublikasi']);
+        $url = route('portal.event', $event);
+        $this->get($url)->assertDontSee('Jadwal Berubah')->assertDontSee('Dibatalkan');
+
+        $event->update(['alasan_perubahan' => 'Bentrok jadwal panggung.']);
+        $this->get($url)->assertSee('Jadwal Berubah')->assertSee('Bentrok jadwal panggung.');
+        $this->get('/?bulan=2027-05')->assertSee('Jadwal Berubah');
+
+        $event->update(['status_event' => 'dibatalkan', 'alasan_perubahan' => 'Cuaca buruk.']);
+        $this->get($url)->assertSee('Dibatalkan')->assertSee('Cuaca buruk.')->assertDontSee('Jadwal Berubah');
+        $this->get('/?bulan=2027-05')->assertSee('Dibatalkan')->assertDontSee('Jadwal Berubah');
+    }
+
+    public function test_cancellation_reason_is_cleared_when_event_is_published_again(): void
+    {
+        $event = Event::factory()->create(['status_event' => 'dibatalkan', 'alasan_perubahan' => 'Cuaca buruk.']);
+        PermitApplication::factory()->create(['id_event' => $event->id_event, 'status_izin' => 'disetujui']);
+
+        $this->actingAs($this->createUser('staf_dinas'))
+            ->patch(route('event.status.update', $event), ['status_event' => 'terpublikasi'])->assertSessionHasNoErrors();
+
+        $this->assertNull($event->refresh()->alasan_perubahan);
+        $this->assertSame('Cuaca buruk.', AuditLog::latest('id_log')->first()->data_sebelum['alasan_perubahan']);
+        $this->get(route('portal.event', $event))->assertDontSee('Jadwal Berubah');
+    }
+}
