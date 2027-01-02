@@ -12,12 +12,15 @@ services:
     image: agravent-sjk-web
     ports:
       - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/sjk/certs:/etc/nginx/certs:ro
     networks: [sjk]
     depends_on:
       app:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/up"]
+      test: ["CMD", "wget", "-q", "--no-check-certificate", "-O", "/dev/null", "https://127.0.0.1/up"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -45,6 +48,8 @@ services:
       NAGIOS_ADMIN_PASSWORD: ""
     # Tanpa ini, pencarian nama "db" saat container-nya mati tertahan belasan detik sebelum gagal.
     dns_opt: ["timeout:1", "attempts:1"]
+    volumes:
+      - sjk-backup-data:/backups
     networks: [sjk]
     depends_on:
       db:
@@ -68,6 +73,24 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?isi di .env.sjk}
     volumes:
       - sjk-db-data:/var/lib/postgresql/data
+    networks: [sjk]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Target "Simulasi Restore" di menu backup. Isinya sementara dan hilang saat container berhenti;
+  # namanya harus db-uji karena aplikasi menolak target lain.
+  db-uji:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: agravent_uji
+      POSTGRES_USER: agravent_uji
+      POSTGRES_PASSWORD: ${DB_UJI_PASSWORD:?isi di .env.sjk}
+    tmpfs:
+      - /var/lib/postgresql/data
     networks: [sjk]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -147,5 +170,6 @@ networks:
 volumes:
   sjk-db-data:
   sjk-storage-data:
+  sjk-backup-data:
   sjk-nagios-data:
   sjk-nagios-grafik:

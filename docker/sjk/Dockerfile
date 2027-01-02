@@ -42,7 +42,15 @@ COPY --from=build /var/www/html/public /var/www/html/public
 FROM base AS app
 COPY --from=build /var/www/html /var/www/html
 COPY docker/sjk/entrypoint.sh /usr/local/bin/agravent-entrypoint
-RUN chmod 755 /usr/local/bin/agravent-entrypoint \
+# pg_dump untuk menu backup; versi mayornya sama dengan server db. Debian bookworm hanya menyediakan
+# versi 15, jadi diambil dari repositori resmi PostgreSQL.
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-common ca-certificates \
+    && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y \
+    && apt-get install -y --no-install-recommends postgresql-client-16 \
+    && rm -rf /var/lib/apt/lists/*
+# Pemilik folder ini diwarisi volume sjk-backup-data saat pertama kali dibuat.
+RUN mkdir /backups && chown www-data:www-data /backups && chmod 700 /backups \
+    && chmod 755 /usr/local/bin/agravent-entrypoint \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R ug+rwX storage bootstrap/cache
 USER www-data

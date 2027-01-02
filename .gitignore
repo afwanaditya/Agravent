@@ -6,4 +6,5 @@ agravent-backup-*
 .env*
 *:Zone.Identifier
 .env.sjk
+docker/sjk/certs/
 !.env.sjk.example

@@ -1,7 +1,12 @@
 #!/bin/sh
 set -eu
 
-# Pengaman: migrasi berjalan otomatis, jadi hanya boleh ke container database SJK.
+# Pengaman dan migrasi otomatis hanya berlaku di mode SJK (SJK_MODE=true di .env.sjk).
+if [ "${SJK_MODE:-}" != "true" ]; then
+    exec docker-php-entrypoint "$@"
+fi
+
+# Migrasi berjalan otomatis, jadi hanya boleh ke container database SJK.
 if [ "${DB_CONNECTION:-}" != "pgsql" ] || [ "${DB_HOST:-}" != "db" ] || [ -n "${DB_URL:-}" ]; then
     echo "DIHENTIKAN: aplikasi SJK hanya boleh memakai DB_CONNECTION=pgsql, DB_HOST=db, dan DB_URL kosong." >&2
     exit 1
