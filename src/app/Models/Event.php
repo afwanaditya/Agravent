@@ -160,18 +160,36 @@ class Event extends Model
         return self::shortDateRange($this->tanggal_mulai, $this->tanggal_selesai);
     }
 
-    public static function shortDateRange(CarbonInterface $start, CarbonInterface $end): string
+    /**
+     * "monthFormat" F menulis nama bulan lengkap.
+     */
+    public static function shortDateRange(CarbonInterface $start, CarbonInterface $end, string $monthFormat = 'M'): string
     {
-        // Carbon menyingkat Agustus menjadi "Agt".
-        $format = fn (CarbonInterface $date, string $format): string => str_replace('Agt', 'Agu', $date->locale('id')->translatedFormat($format));
-        $endLabel = $format($end, 'j M Y');
+        $endLabel = self::shortDate($end, "j {$monthFormat} Y");
 
         return match (true) {
             $start->isSameDay($end) => $endLabel,
             $start->isSameMonth($end) => "{$start->day} sampai {$endLabel}",
-            $start->isSameYear($end) => "{$format($start, 'j M')} sampai {$endLabel}",
-            default => "{$format($start, 'j M Y')} sampai {$endLabel}",
+            $start->isSameYear($end) => self::shortDate($start, "j {$monthFormat}")." sampai {$endLabel}",
+            default => self::shortDate($start, "j {$monthFormat} Y")." sampai {$endLabel}",
         };
+    }
+
+    /**
+     * Tanggal berbahasa Indonesia, misalnya "26 Agu 2027". Carbon menyingkat Agustus menjadi "Agt".
+     */
+    public static function shortDate(CarbonInterface $date, string $format = 'j M Y'): string
+    {
+        return str_replace('Agt', 'Agu', $date->locale('id')->translatedFormat($format));
+    }
+
+    /**
+     * Nama event untuk x-title dengan kata terakhir diapit bintang (huruf serif).
+     * Bintang dari pengguna diganti agar tidak dianggap penanda.
+     */
+    public function titleText(): string
+    {
+        return preg_replace('/\s\K\S+$/u', '*$0*', trim(str_replace('*', '∗', $this->nama_event)));
     }
 
     /**
@@ -261,6 +279,14 @@ class Event extends Model
             && $this->tanggal_mulai->lte($other->tanggal_selesai)
             && $other->tanggal_mulai->lte($this->tanggal_selesai)
             && $this->overlapsDailyHoursOf($other);
+    }
+
+    /**
+     * Bentrok yang seluruh tanggal irisannya sudah lewat tidak lagi ditandai di halaman staf.
+     */
+    public function hasUpcomingConflictWith(self $other): bool
+    {
+        return $this->tanggal_selesai->min($other->tanggal_selesai)->toDateString() >= now('Asia/Jakarta')->toDateString();
     }
 
     /**

@@ -43,7 +43,7 @@ class PermitDecisionTest extends AuthTestCase
         $url = "/pengajuan-izin/{$permit->id_izin}";
 
         $this->actingAs($this->departmentHead)->get('/persetujuan-izin')->assertOk()->assertSee($permit->nomor_pengajuan);
-        $this->get($url)->assertSee(['Setujui', 'Tolak', 'Dokumen lengkap.', 'proposal.pdf', $permit->event->nama_event, 'Linimasa status']);
+        $this->get($url)->assertSee(['Setujui', 'Tolak', 'Dokumen lengkap.', 'proposal.pdf', $permit->event->nama_event, 'Riwayat']);
         $this->put("{$url}/keputusan", ['keputusan' => $decision, 'alasan_keputusan' => $reason, 'tanggal_keputusan' => '2000-01-01'])
             ->assertSessionHasNoErrors()->assertRedirect('/persetujuan-izin');
 

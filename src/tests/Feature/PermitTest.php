@@ -360,7 +360,7 @@ class PermitTest extends AuthTestCase
             ->assertSee("data-event-summary=\"{$this->event->id_event}\"", false)
             ->assertDontSee("data-event-summary=\"{$otherEvent->id_event}\"", false)
             ->assertSee([
-                $this->event->nama_event, '01/05/2027 s.d. 03/05/2027', '09:00 s.d. 17:00 WIB',
+                $this->event->nama_event, '1 sampai 3 Mei 2027', '09:00 sampai 17:00 WIB',
                 $this->event->location->nama_lokasi, $this->event->category->nama_kategori, $this->event->organizer->nama_organisasi,
             ]);
     }
@@ -374,7 +374,7 @@ class PermitTest extends AuthTestCase
         $conflictLink = 'href="'.route('event.show', $conflict).'"';
         $summary = [
             $this->event->nama_event, $this->event->location->nama_lokasi, $this->event->category->nama_kategori,
-            $this->event->organizer->nama_organisasi, '01/05/2027', '03/05/2027', '09:00 s.d. 17:00',
+            $this->event->organizer->nama_organisasi, '1 sampai 3 Mei 2027', '09:00 sampai 17:00',
         ];
         $queues = ['staf_dinas' => ['/verifikasi-izin', 'diajukan'], 'kepala_dinas' => ['/persetujuan-izin', 'menunggu_keputusan']];
 

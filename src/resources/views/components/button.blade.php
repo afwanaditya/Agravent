@@ -6,6 +6,8 @@
         match ($variant) {
             'primary' => 'border-ink bg-ink text-cream hover:border-primary hover:bg-primary',
             'secondary' => 'border-ink bg-transparent text-ink hover:bg-ink hover:text-cream',
+            'success' => 'border-primary bg-primary text-white hover:border-ink hover:bg-ink',
+            'danger' => 'border-danger bg-danger text-white hover:border-danger-text hover:bg-danger-text',
             'accent' => 'border-accent bg-accent text-ink hover:border-ink hover:bg-ink hover:text-accent',
         },
     ];

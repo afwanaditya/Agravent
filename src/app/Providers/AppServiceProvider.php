@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\View\Composers\CalendarComposer;
 use App\View\Composers\EventListComposer;
 use App\View\Composers\LoginComposer;
+use App\View\Composers\PermitDetailComposer;
+use App\View\Composers\PermitListComposer;
 use App\View\Composers\PortalHomeComposer;
 use App\View\Composers\StaffDashboardComposer;
 use Illuminate\Support\Facades\View;
@@ -29,6 +31,8 @@ class AppServiceProvider extends ServiceProvider
         View::composer('auth.login', LoginComposer::class);
         View::composer('event.index', EventListComposer::class);
         View::composer('kalender.index', CalendarComposer::class);
+        View::composer('izin.antrean', PermitListComposer::class);
+        View::composer('izin.show', PermitDetailComposer::class);
         View::composer('dashboard.staf-dinas', StaffDashboardComposer::class);
     }
 }

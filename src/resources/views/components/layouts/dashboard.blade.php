@@ -1,8 +1,9 @@
 {{--
     Kerangka semua halaman setelah login. "heading" mengganti judul yang tampil; kata di antara * ditulis
     serif miring kecuali "emphasis" false. "kicker" mengganti tanggal di atas judul. Slot "actions" tampil di kanan judul.
+    "back" berisi [teks, url] tautan kembali di atas judul; "subtitle" satu baris di bawah judul.
 --}}
-@props(['title', 'heading' => null, 'emphasis' => true, 'kicker' => null, 'actions' => null, 'scripts' => []])
+@props(['title', 'heading' => null, 'emphasis' => true, 'kicker' => null, 'back' => null, 'subtitle' => null, 'actions' => null, 'scripts' => []])
 
 @php
     $user = auth()->user();
@@ -20,8 +21,17 @@
         <header class="mb-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-5">
             <x-staff.menu-button />
             <div class="min-w-0 max-lg:order-last max-lg:basis-full lg:flex-1">
+                @if ($back)
+                    <a href="{{ $back[1] }}" class="focus-ring -mt-2.5 mb-1 inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold text-primary underline decoration-2 underline-offset-4 hover:text-ink">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="m15 5-7 7 7 7" /></svg>
+                        {{ $back[0] }}
+                    </a>
+                @endif
                 <p class="mb-2 text-[15px] text-body">{{ $kicker ?? now('Asia/Jakarta')->locale('id')->translatedFormat('l, j F Y') }}</p>
                 <x-title :text="$heading ?? $title" :emphasis="$emphasis" class="wrap-anywhere" />
+                @if ($subtitle)
+                    <p class="mt-3 text-[17px] wrap-anywhere text-body">{{ $subtitle }}</p>
+                @endif
             </div>
             @if ($actions)
                 <div class="flex flex-wrap items-center gap-2 max-lg:order-last max-lg:basis-full">{{ $actions }}</div>

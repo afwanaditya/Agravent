@@ -1,7 +1,7 @@
 {{-- Halaman contoh desain versi 2. Hanya terdaftar di routes/web.php saat APP_ENV=local. --}}
 @php
     $role = array_key_exists(request('peran'), config('peran')) ? request('peran') : 'staf_dinas';
-    $statuses = ['diajukan', 'verifikasi', 'menunggu_keputusan', 'menunggu_validasi', 'perlu_revisi', 'revisi', 'disetujui', 'tervalidasi', 'terpublikasi', 'tayang', 'jadwal_berubah', 'dibatalkan', 'ditolak', 'draft', 'diarsipkan', 'nonaktif'];
+    $statuses = ['diajukan', 'verifikasi', 'menunggu_keputusan', 'menunggu_validasi', 'belum_dibuat', 'perlu_revisi', 'revisi', 'disetujui', 'tervalidasi', 'terpublikasi', 'tayang', 'jadwal_berubah', 'dibatalkan', 'ditolak', 'draft', 'diarsipkan', 'nonaktif'];
     $colors = ['ink', 'primary', 'primary-deep', 'cream', 'accent', 'body', 'muted', 'on-ink', 'on-ink-muted', 'line-strong', 'line', 'day', 'success-soft', 'warning-soft', 'danger', 'danger-soft', 'danger-text'];
     $heading = 'mb-5 text-xl font-semibold tracking-[-0.02em]';
 @endphp
