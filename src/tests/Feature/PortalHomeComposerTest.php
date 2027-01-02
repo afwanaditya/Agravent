@@ -48,6 +48,23 @@ class PortalHomeComposerTest extends AuthTestCase
         $this->get('/?bulan=2027-06')->assertOk()->assertSee('Event Juni')->assertDontSee('Event Mei');
     }
 
+    public function test_empty_month_shows_nearest_upcoming_events(): void
+    {
+        $this->event('Selesai', '2027-04-01');
+        $this->event('September', '2027-09-01');
+        $this->event('Juli', '2027-07-01');
+        $this->event('Batal', '2027-07-02', Event::STATUS_CANCELLED);
+        $this->event('Draf', '2027-07-03', Event::STATUS_DRAFT);
+
+        $page = $this->get('/')->assertSee('Belum ada event bulan ini · Event terdekat')->assertSee('Lihat event Juli 2027');
+        $this->assertSame(['Juli', 'September'], $page->viewData('nearestEvents')->pluck('nama_event')->all());
+
+        $page = $this->get('/?bulan=2027-08')->assertSee('Belum ada event di Agustus 2027 · Event terdekat');
+        $this->assertSame(['September'], $page->viewData('nearestEvents')->pluck('nama_event')->all());
+
+        $this->get('/?bulan=2027-07')->assertDontSee('Event terdekat');
+    }
+
     public function test_home_without_events_shows_empty_state(): void
     {
         $this->get('/')->assertOk()->assertSee('Belum ada event pada bulan ini.')

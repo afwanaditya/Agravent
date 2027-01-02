@@ -36,7 +36,7 @@
         <x-form-input name="penanggung_jawab" label="Penanggung jawab" :value="old('penanggung_jawab', $event->penanggung_jawab)" maxlength="120" />
         @if ($event->status_event === \App\Models\Event::STATUS_PUBLISHED)
             <x-form-textarea name="alasan_perubahan" label="Alasan perubahan (wajib jika tanggal atau waktu diubah)" :value="old('alasan_perubahan')" :required="false" maxlength="2000" />
-            <p class="text-sm text-stone-600">Jika diisi, event diberi label Jadwal Berubah dan alasan ini tampil di portal publik.</p>
+            <p class="text-sm text-stone-600">Jika diisi, event diberi label Jadwal berubah dan alasan ini tampil di portal publik.</p>
         @endif
         <x-form-actions :cancel="$event->exists ? route('event.show', $event) : route('event.index')">{{ $event->exists ? 'Simpan perubahan' : 'Simpan draf' }}</x-form-actions>
     </form>

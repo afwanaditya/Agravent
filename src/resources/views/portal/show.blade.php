@@ -20,7 +20,7 @@
     @if ($isCancelled || $isChanged)
         <div @class(['border-y-2 border-ink', 'bg-danger-soft text-danger-text' => $isCancelled, 'bg-warning-soft text-ink' => $isChanged])>
             <p class="{{ $container }} py-4">
-                <strong>{{ $isCancelled ? 'Dibatalkan' : 'Jadwal Berubah' }}.</strong>
+                <strong>{{ $isCancelled ? 'Dibatalkan' : 'Jadwal berubah' }}.</strong>
                 {{ $isCancelled ? 'Event ini tidak jadi diselenggarakan.' : 'Periksa jadwal terbaru di halaman ini.' }}
                 <a href="#pengumuman" class="focus-ring rounded-sm font-semibold underline underline-offset-4">Baca pengumumannya</a>
             </p>
@@ -42,9 +42,9 @@
             </div>
             <div data-animasi="hero" class="flex flex-wrap gap-2 lg:flex-col lg:items-end">
                 <span class="inline-flex items-center rounded-full border-2 border-ink px-3 py-1 text-[13px] leading-5 font-semibold">{{ $event->category->nama_kategori }}</span>
-                @unless ($isCancelled)
+                @if (! $isCancelled && $event->hasApprovedPermit())
                     <x-badge status="disetujui">Izin disetujui Dinas</x-badge>
-                @endunless
+                @endif
             </div>
         </div>
 

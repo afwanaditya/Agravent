@@ -5,7 +5,8 @@
             <p>
                 <span class="font-semibold">Dinas Pariwisata Kota Yogyakarta</span>
                 <span aria-hidden="true" class="mx-1">·</span>
-                Data event bersumber dari izin yang telah disetujui Dinas
+                {{-- KLAIM IZIN (sementara netral sampai data izin lengkap). Teks asli: "Data event bersumber dari izin yang telah disetujui Dinas" --}}
+                Kalender event resmi, dikelola langsung oleh Dinas
             </p>
             {{ $slot }}
         </div>

@@ -38,7 +38,7 @@
                                         'border-danger bg-danger-soft text-danger-text line-through' => $bar['event']->isCancelled(),
                                         'border-accent bg-accent text-ink' => $bar['event']->hasChangedSchedule(),
                                         'border-primary bg-primary text-white' => ! $bar['event']->isCancelled() && ! $bar['event']->hasChangedSchedule(),
-                                    ])>{{ $bar['event']->nama_event }}@if ($bar['event']->isCancelled())<span class="sr-only"> (Dibatalkan)</span>@elseif ($bar['event']->hasChangedSchedule())<span class="sr-only"> (Jadwal Berubah)</span>@endif</a>
+                                    ])>{{ $bar['event']->nama_event }}@if ($bar['event']->isCancelled())<span class="sr-only"> (Dibatalkan)</span>@elseif ($bar['event']->hasChangedSchedule())<span class="sr-only"> (Jadwal berubah)</span>@endif</a>
                             @endforeach
                         </div>
                     </div>

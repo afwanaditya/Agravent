@@ -105,7 +105,7 @@ class PublicPortalTest extends AuthTestCase
         $this->put("/kelola-event/{$event->id_event}", $input)->assertSessionHasErrors('alasan_perubahan');
         $this->put("/kelola-event/{$event->id_event}", [...$input, 'alasan_perubahan' => 'Panggung direnovasi.'])->assertSessionHasNoErrors();
 
-        $this->get("/event/{$event->id_event}")->assertSee('Jadwal Berubah')->assertSee('Panggung direnovasi.')->assertSee('10–12 Mei 2027');
+        $this->get("/event/{$event->id_event}")->assertSee('Jadwal berubah')->assertSee('Panggung direnovasi.')->assertSee('10–12 Mei 2027');
     }
 
     #[Group('KF-15')]

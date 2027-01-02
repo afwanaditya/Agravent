@@ -146,6 +146,14 @@ class EventSearchTest extends AuthTestCase
         return ['kosong' => ['bulan='], 'bulan 13' => ['bulan=2027-13'], 'teks' => ['bulan=juni'], 'array' => ['bulan[]=2027-06']];
     }
 
+    public function test_finished_event_keeps_its_changed_schedule_label(): void
+    {
+        $this->travelTo('2027-06-10 09:00:00');
+        $this->event(['nama_event' => 'Festival', 'alasan_perubahan' => 'Hujan.']);
+
+        $this->get('/event?q=festival')->assertSeeInOrder(['Jadwal berubah', 'Selesai</span>'], false);
+    }
+
     public function test_pagination_keeps_requested_month(): void
     {
         Event::factory()->count(13)->create(['status_event' => Event::STATUS_PUBLISHED]);

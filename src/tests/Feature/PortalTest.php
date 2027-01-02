@@ -107,21 +107,22 @@ class PortalTest extends AuthTestCase
     {
         $event = Event::factory()->create(['status_event' => 'terpublikasi']);
         $url = route('portal.event', $event);
-        $this->get($url)->assertDontSee('Jadwal Berubah')->assertDontSee('Dibatalkan');
+        $this->get($url)->assertDontSee('Jadwal berubah')->assertDontSee('Dibatalkan');
 
         $event->update(['alasan_perubahan' => 'Bentrok jadwal panggung.']);
-        $this->get($url)->assertSee('Jadwal Berubah')->assertSee('Bentrok jadwal panggung.');
-        $this->get('/?bulan=2027-05')->assertSee('Jadwal Berubah');
+        $this->get($url)->assertSee('Jadwal berubah')->assertSee('Bentrok jadwal panggung.');
+        $this->get('/?bulan=2027-05')->assertSee('(Jadwal berubah)');
 
         $event->update(['status_event' => 'dibatalkan', 'alasan_perubahan' => 'Cuaca buruk.']);
-        $this->get($url)->assertSee('Dibatalkan')->assertSee('Cuaca buruk.')->assertDontSee('Jadwal Berubah');
-        $this->get('/?bulan=2027-05')->assertSee('Dibatalkan')->assertDontSee('Jadwal Berubah');
+        $this->get($url)->assertSee('Dibatalkan')->assertSee('Cuaca buruk.')->assertDontSee('Jadwal berubah');
+        $this->get('/?bulan=2027-05')->assertSee('Dibatalkan')->assertDontSee('(Jadwal berubah)');
     }
 
     public function test_detail_explains_the_latest_announcement(): void
     {
         $event = Event::factory()->create(['status_event' => 'terpublikasi']);
         $url = route('portal.event', $event);
+        PermitApplication::factory()->create(['id_event' => $event->id_event, 'status_izin' => 'disetujui']);
         $this->get($url)->assertSee('Izin disetujui Dinas')->assertSee('Belum ada perubahan jadwal.')->assertDontSee('Baca pengumumannya');
 
         $event->update(['alasan_perubahan' => 'Panggung direnovasi.']);
@@ -129,6 +130,19 @@ class PortalTest extends AuthTestCase
 
         $event->update(['status_event' => 'dibatalkan']);
         $this->get($url)->assertSee('Event ini tidak jadi diselenggarakan.')->assertDontSee('Izin disetujui Dinas');
+    }
+
+    public function test_permit_badge_requires_an_approved_permit(): void
+    {
+        $event = Event::factory()->create(['status_event' => 'terpublikasi']);
+        $url = route('portal.event', $event);
+        $this->get($url)->assertOk()->assertDontSee('Izin disetujui Dinas');
+
+        $permit = PermitApplication::factory()->create(['id_event' => $event->id_event, 'status_izin' => 'menunggu_keputusan']);
+        $this->get($url)->assertDontSee('Izin disetujui Dinas');
+
+        $permit->update(['status_izin' => 'disetujui']);
+        $this->get($url)->assertSee('Izin disetujui Dinas');
     }
 
     public function test_related_events_prefer_same_month_then_same_category(): void
@@ -162,6 +176,6 @@ class PortalTest extends AuthTestCase
 
         $this->assertNull($event->refresh()->alasan_perubahan);
         $this->assertSame('Cuaca buruk.', AuditLog::latest('id_log')->first()->data_sebelum['alasan_perubahan']);
-        $this->get(route('portal.event', $event))->assertDontSee('Jadwal Berubah');
+        $this->get(route('portal.event', $event))->assertDontSee('Jadwal berubah');
     }
 }

@@ -16,6 +16,8 @@ class PortalController extends Controller
 {
     private const RELATED_LIMIT = 3;
 
+    private const NEAREST_LIMIT = 10;
+
     use BuildsMonthCalendar;
     use ReadsQueryFilters;
     use ResolvesRequestedMonth;
@@ -50,7 +52,7 @@ class PortalController extends Controller
             'weeks' => $this->weeks($filteredEvents, $month),
             'categoryOptions' => $categoryOptions,
             'selectedCategory' => $selectedCategory,
-            'nextEvent' => $monthEvents->isEmpty() ? $this->firstEventAfter($month) : null,
+            'nearestEvents' => $monthEvents->isEmpty() ? $this->nearestEvents($month) : new Collection,
             'today' => CarbonImmutable::today('Asia/Jakarta')->toDateString(),
         ]);
     }
@@ -88,12 +90,23 @@ class PortalController extends Controller
             ->get();
     }
 
-    private function firstEventAfter(CarbonImmutable $month): ?Event
+    /**
+     * Pengganti saat bulan yang dibuka kosong: event terbit terdekat sejak bulan
+     * itu, dan paling awal sejak hari ini.
+     *
+     * @return Collection<int, Event>
+     */
+    private function nearestEvents(CarbonImmutable $month): Collection
     {
+        $from = max($month->toDateString(), CarbonImmutable::today('Asia/Jakarta')->toDateString());
+
         return Event::query()
-            ->publiclyVisible()
-            ->whereDate('tanggal_mulai', '>', $month->endOfMonth()->toDateString())
+            ->where('status_event', Event::STATUS_PUBLISHED)
+            ->with(['location', 'promotion'])
+            ->whereDate('tanggal_selesai', '>=', $from)
             ->orderBy('tanggal_mulai')
-            ->first();
+            ->orderBy('id_event')
+            ->limit(self::NEAREST_LIMIT)
+            ->get();
     }
 }

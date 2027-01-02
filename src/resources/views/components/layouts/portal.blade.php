@@ -44,7 +44,8 @@
             <div class="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-x-10 gap-y-4 px-5 py-10 sm:px-8">
                 <div>
                     <p class="text-lg font-semibold tracking-[-0.02em]">Dinas Pariwisata Kota Yogyakarta</p>
-                    <p class="mt-1 text-sm text-white/80">Data event bersumber dari izin yang telah disetujui Dinas.</p>
+                    {{-- KLAIM IZIN (sementara netral sampai data izin lengkap). Teks asli: "Data event bersumber dari izin yang telah disetujui Dinas." --}}
+                    <p class="mt-1 text-sm text-white/80">Kalender event resmi, dikelola langsung oleh Dinas.</p>
                 </div>
                 <p class="text-xs text-white/70">Foto: Albertus Gilang Drigantoro Saputro / Unsplash</p>
             </div>

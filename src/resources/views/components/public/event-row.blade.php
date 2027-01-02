@@ -16,14 +16,15 @@
                 <span class="mt-0.5 block text-sm text-body">{{ $event->dateRangeLabel() }}</span>
             @endif
         </span>
-        <span class="col-start-2 md:col-start-auto">
+        <span class="col-start-2 flex flex-wrap gap-2 md:col-start-auto md:flex-col md:items-end">
             @if ($event->isCancelled())
                 <x-badge status="dibatalkan" />
-            @elseif ($event->isCompleted())
-                <x-badge status="draf">Selesai</x-badge>
             @elseif ($event->hasChangedSchedule())
                 <x-badge status="jadwal_berubah" />
-            @else
+            @endif
+            @if ($event->isCompleted() && ! $event->isCancelled())
+                <x-badge status="draf">Selesai</x-badge>
+            @elseif (! $event->isCancelled() && ! $event->hasChangedSchedule())
                 <x-badge status="disetujui">Terjadwal</x-badge>
             @endif
         </span>

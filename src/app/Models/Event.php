@@ -146,6 +146,11 @@ class Event extends Model
         return $this->tanggal_selesai->toDateString() < now('Asia/Jakarta')->toDateString();
     }
 
+    public function hasApprovedPermit(): bool
+    {
+        return $this->permitApplications->contains('status_izin', PermitApplication::STATUS_APPROVED);
+    }
+
     /**
      * Syarat yang belum terpenuhi untuk publikasi; kosong berarti boleh.
      *
@@ -153,9 +158,7 @@ class Event extends Model
      */
     public function publicationBlockers(): array
     {
-        $isApproved = $this->permitApplications->contains('status_izin', PermitApplication::STATUS_APPROVED);
-
-        if ($isApproved) {
+        if ($this->hasApprovedPermit()) {
             return [];
         }
 

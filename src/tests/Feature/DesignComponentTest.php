@@ -33,6 +33,18 @@ class DesignComponentTest extends TestCase
         }
     }
 
+    public function test_badge_uses_the_same_terms_as_the_application(): void
+    {
+        foreach ([Event::class, EventEvaluation::class, EventPromotion::class, Organizer::class, PermitApplication::class, PermitDocument::class] as $model) {
+            foreach ($model::STATUS_LABELS as $status => $label) {
+                // Event memakai "Revisi" dan evaluasi "Perlu revisi" untuk nilai yang sama.
+                $expected = $model === Event::class && $status === Event::STATUS_REVISION ? 'Perlu revisi' : $label;
+
+                $this->blade('<x-badge :status="$status" />', ['status' => $status])->assertSee(">{$expected}<", false);
+            }
+        }
+    }
+
     public function test_title_escapes_text_and_marks_serif_words(): void
     {
         $this->blade('<x-title :text="$text" />', ['text' => '<script> *event*'])
