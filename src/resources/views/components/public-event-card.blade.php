@@ -1,6 +1,6 @@
-@props(['event', 'animation' => 'baris'])
+@props(['event'])
 
-<li data-animasi="{{ $animation }}" class="min-w-0">
+<li data-animasi="baris" class="min-w-0">
     <a href="{{ route('portal.event', $event) }}" class="flex h-full flex-col overflow-hidden rounded-card bg-white transition-[translate,box-shadow] duration-350 hover:shadow-card motion-safe:hover:-translate-y-1.5">
         <div class="relative h-[190px] shrink-0">
             <x-event-poster :event="$event" :promotion="$event->livePromotion()" />

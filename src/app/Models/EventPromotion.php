@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use GdImage;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -121,6 +122,14 @@ class EventPromotion extends Model
         if ($path !== null) {
             rescue(fn () => Storage::disk(self::POSTER_DISK)->delete($path));
         }
+    }
+
+    /**
+     * Promosi yang posternya boleh dilihat publik.
+     */
+    public function scopeWithLivePoster(Builder $query): void
+    {
+        $query->where('status_publikasi', self::STATUS_LIVE)->whereNotNull('poster_path');
     }
 
     public function posterUrl(): ?string

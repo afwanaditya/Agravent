@@ -6,18 +6,8 @@ gsap.registerPlugin(ScrollTrigger);
 const select = (name) => [...document.querySelectorAll(`[data-animasi="${name}"]`)];
 
 const animateOpening = () => {
-    const [photo] = select('foto');
     const [poster] = select('tirai');
     const timeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-    if (photo) {
-        timeline.fromTo(
-            photo,
-            { scale: 1.12 },
-            { scale: 1, duration: 2.4, ease: 'expo.out', clearProps: 'transform' },
-            0,
-        );
-    }
 
     if (poster) {
         timeline.fromTo(
@@ -28,14 +18,14 @@ const animateOpening = () => {
         );
     }
 
-    [['hero', 28, 0.9, poster ? 0.6 : 0], ['sorotan', 28, 0.7, 0.6]].forEach(([name, y, duration, position]) => {
+    [['hero', 28, 0.9, 0.08, poster ? 0.6 : 0], ['kolase', 60, 1, 0.15, 0.2]].forEach(([name, y, duration, stagger, position]) => {
         const elements = select(name);
 
         if (elements.length > 0) {
             timeline.fromTo(
                 elements,
                 { opacity: 0, y },
-                { opacity: 1, y: 0, duration, stagger: 0.08, clearProps: 'opacity,transform' },
+                { opacity: 1, y: 0, duration, stagger, clearProps: 'opacity,transform' },
                 position,
             );
         }
@@ -50,7 +40,7 @@ const isBelowFold = (element) => element.getBoundingClientRect().top > window.in
  */
 const animateEntrances = (isOpening) => {
     [
-        ['judul', { opacity: 1, yPercent: 125 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.09, clearProps: 'opacity,transform' }],
+        ['judul', { opacity: 1, yPercent: 125 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.08, clearProps: 'opacity,transform' }],
         ['naik', { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, clearProps: 'opacity,transform' }],
     ].forEach(([name, from, to]) => {
         const elements = select(name);

@@ -4,6 +4,7 @@ namespace App\View\Composers;
 
 use App\Models\Event;
 use App\Models\EventCategory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\View\View;
 
@@ -12,43 +13,71 @@ use Illuminate\View\View;
  */
 class PortalHomeComposer
 {
-    private const FEATURED_LIMIT = 3;
+    private const COLLAGE_SIZE = 3;
 
-    private const UPCOMING_LIMIT = 10;
+    private const PAST_LIMIT = 4;
 
-    /**
-     * Bulan berjalan menampilkan event terdekat dari hari ini. Bulan lain
-     * memakai event bulan itu yang sudah diambil controller.
-     */
     public function compose(View $view): void
     {
         $data = $view->getData();
-        $isCurrentMonth = $data['month']->format('Y-m') === substr($data['today'], 0, 7);
-        $listedEvents = $isCurrentMonth ? $this->upcomingEvents($data['today']) : $data['events'];
 
         $view->with([
-            'isCurrentMonth' => $isCurrentMonth,
-            'listedEvents' => $listedEvents,
-            'featuredEvents' => $listedEvents
-                ->where('status_event', Event::STATUS_PUBLISHED)
-                ->take(self::FEATURED_LIMIT),
-            'categoryOptions' => EventCategory::active()->orderBy('nama_kategori')->pluck('nama_kategori', 'id_kategori'),
+            'isCurrentMonth' => $data['month']->format('Y-m') === substr($data['today'], 0, 7),
+            'collageEvents' => $this->nearestEventsWithPoster($data['today']),
+            'categories' => $this->categories(),
+            'pastEvents' => $this->pastEvents(),
         ]);
     }
 
     /**
      * @return Collection<int, Event>
      */
-    private function upcomingEvents(string $today): Collection
+    private function nearestEventsWithPoster(string $today): Collection
     {
         return Event::query()
-            ->publiclyVisible()
-            ->with(['category', 'location', 'promotion'])
+            ->where('status_event', Event::STATUS_PUBLISHED)
+            ->whereHas('promotion', fn (Builder $query) => $query->withLivePoster())
+            ->with('promotion')
             ->whereDate('tanggal_selesai', '>=', $today)
             ->orderBy('tanggal_mulai')
-            ->orderBy('waktu_mulai')
             ->orderBy('id_event')
-            ->limit(self::UPCOMING_LIMIT)
+            ->limit(self::COLLAGE_SIZE)
             ->get();
+    }
+
+    /**
+     * Kategori aktif beserta jumlah event publik dan poster terbarunya.
+     *
+     * @return Collection<int, EventCategory>
+     */
+    private function categories(): Collection
+    {
+        return EventCategory::active()
+            ->withCount(['events' => fn (Builder $query) => $query->publiclyVisible()])
+            ->with('latestEventWithPoster.promotion')
+            ->orderBy('nama_kategori')
+            ->get();
+    }
+
+    /**
+     * Event selesai, yang berposter lebih dulu. Kosong jika belum ada satu pun
+     * yang berposter, sehingga galerinya tidak ditampilkan.
+     *
+     * @return Collection<int, Event>
+     */
+    private function pastEvents(): Collection
+    {
+        $events = Event::query()
+            ->where('status_event', Event::STATUS_PUBLISHED)
+            ->completed()
+            ->withExists(['promotion as has_poster' => fn (Builder $query) => $query->withLivePoster()])
+            ->with('promotion')
+            ->orderByDesc('has_poster')
+            ->orderByDesc('tanggal_selesai')
+            ->orderByDesc('id_event')
+            ->limit(self::PAST_LIMIT)
+            ->get();
+
+        return $events->first()?->has_poster ? $events : new Collection;
     }
 }

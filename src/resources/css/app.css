@@ -36,6 +36,7 @@
     --color-on-ink-muted: #8fb0aa;
     --color-line-strong: #cfc6b3;
     --color-day: #e3dccb;
+    --color-day-empty: #6f827f;
     --color-warning-soft: #fbefc9;
     --color-danger-text: #7a2e1d;
 }
@@ -90,6 +91,14 @@
         box-shadow: var(--shadow-card);
     }
 
+    .poster-hover {
+        transition: transform 0.3s ease;
+    }
+
+    .photo-zoom {
+        transition: transform 0.7s ease;
+    }
+
     /* Isi .marquee-track ditulis dua kali; salinan kedua memakai aria-hidden="true". */
     .marquee {
         overflow: hidden;
@@ -116,6 +125,14 @@
 
         .card-hover:hover {
             transform: translateY(-4px);
+        }
+
+        .poster-hover:is(:hover, :focus-visible) {
+            transform: translateY(-10px) rotate(-1deg);
+        }
+
+        :is(a:hover, a:focus-visible) > .photo-zoom {
+            transform: scale(1.05);
         }
 
         .marquee-track {

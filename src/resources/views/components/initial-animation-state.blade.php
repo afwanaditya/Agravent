@@ -3,7 +3,7 @@
     if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         const initialState = document.createElement('style');
         initialState.id = 'keadaan-awal-animasi';
-        initialState.textContent = ['hero', 'sorotan', 'tirai', 'kotak', 'form', 'judul', 'naik'].map((name) => `[data-animasi="${name}"]`).join() + '{opacity:0}';
+        initialState.textContent = ['hero', 'kolase', 'tirai', 'kotak', 'form', 'judul', 'naik'].map((name) => `[data-animasi="${name}"]`).join() + '{opacity:0}';
         document.head.append(initialState);
         setTimeout(() => initialState.remove(), 2000);
     }
