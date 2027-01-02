@@ -5,7 +5,7 @@
             ? $firstConflict['events'][0]->location->nama_lokasi.', '.$firstConflict['month']->locale('id')->translatedFormat('F Y')
             : 'Tidak ada bentrok'],
         ['Evaluasi menunggu validasi', $evaluationCount, 'Dari event yang sudah selesai'],
-        ['Event terbit', $publishedCount, 'Tampil di portal publik'],
+        ['Event terpublikasi', $publishedCount, 'Tampil di portal publik'],
     ];
     $numberClasses = 'my-2 font-serif text-[60px] leading-none tabular-nums';
     $linkClasses = 'focus-ring inline-flex min-h-11 items-center rounded-lg font-semibold underline decoration-2 underline-offset-4';
@@ -37,23 +37,24 @@
                 <p class="py-6 text-body">Tidak ada pengajuan yang menunggu.</p>
             @else
                 <div class="overflow-x-auto" tabindex="0" role="region" aria-labelledby="judul-antrean">
-                    <table class="w-full min-w-[520px] text-left text-[15px]">
-                        <thead class="border-b border-line-strong text-sm text-body">
-                            <tr>
-                                <th scope="col" class="px-3 py-2 font-medium">Pengajuan</th>
-                                <th scope="col" class="px-3 py-2 font-medium">Tanggal event</th>
-                                <th scope="col" class="px-3 py-2 font-medium">Status</th>
+                    {{-- Di bawah 640px tiap baris menjadi kartu; "role" menjaga artinya sebagai tabel bagi pembaca layar. --}}
+                    <table role="table" class="w-full text-left text-[15px] max-sm:block sm:min-w-[520px]">
+                        <thead role="rowgroup" class="border-b border-line-strong text-sm text-body max-sm:sr-only">
+                            <tr role="row">
+                                <th role="columnheader" scope="col" class="px-3 py-2 font-medium">Pengajuan</th>
+                                <th role="columnheader" scope="col" class="px-3 py-2 font-medium">Tanggal event</th>
+                                <th role="columnheader" scope="col" class="px-3 py-2 font-medium">Status</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-line">
+                        <tbody role="rowgroup" class="max-sm:mt-2 max-sm:block max-sm:space-y-3 sm:divide-y sm:divide-line">
                             @foreach ($permits as $permit)
-                                <tr class="fade-up hover:bg-cream motion-safe:transition-colors" style="animation-delay: {{ 300 + $loop->index * 60 }}ms">
-                                    <td class="px-3 py-3">
+                                <tr role="row" class="fade-up hover:bg-cream motion-safe:transition-colors max-sm:block max-sm:space-y-2 max-sm:rounded-[14px] max-sm:border max-sm:border-line-strong max-sm:p-4" style="animation-delay: {{ 300 + $loop->index * 60 }}ms">
+                                    <td role="cell" class="max-sm:block sm:px-3 sm:py-3">
                                         <a href="{{ route('izin.show', $permit) }}" class="font-bold wrap-anywhere hover:underline">{{ $permit->event->nama_event }}</a>
                                         <span class="mt-0.5 block text-sm text-body">{{ $permit->nomor_pengajuan }} · {{ $permit->event->organizer->nama_organisasi }}</span>
                                     </td>
-                                    <td class="px-3 py-3 tabular-nums">{{ $permit->event->shortDateRangeLabel() }}</td>
-                                    <td class="px-3 py-3"><x-badge :status="$permit->status_izin" /></td>
+                                    <td role="cell" class="tabular-nums max-sm:block sm:px-3 sm:py-3">{{ $permit->event->shortDateRangeLabel() }}</td>
+                                    <td role="cell" class="max-sm:block sm:px-3 sm:py-3"><x-badge :status="$permit->status_izin" /></td>
                                 </tr>
                             @endforeach
                         </tbody>

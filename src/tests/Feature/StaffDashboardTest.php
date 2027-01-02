@@ -37,7 +37,7 @@ class StaffDashboardTest extends AuthTestCase
         $page = $this->actingAs($this->createUser('staf_dinas'))->get(self::URL)->assertOk();
 
         $this->assertSame(['verifikasi' => 3, 'bentrok' => 0, 'evaluasi' => 2, 'event' => 4], $this->numbers($page->getContent()));
-        $page->assertSee('Tidak ada bentrok')->assertSee('3<span class="sr-only"> menunggu</span>', false);
+        $page->assertSee('Event terpublikasi')->assertDontSee('Event terbit')->assertSee('Tidak ada bentrok')->assertSee('3<span class="sr-only"> menunggu</span>', false);
     }
 
     public function test_queue_lists_five_permits_with_verifiable_ones_first(): void
