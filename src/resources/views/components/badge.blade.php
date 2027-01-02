@@ -24,7 +24,7 @@
         'dibatalkan' => ['Dibatalkan', 'bg-danger-soft text-danger-text'],
         'ditolak' => ['Ditolak', 'bg-danger-soft text-danger-text'],
         'draft', 'draf' => ['Draf', 'bg-line text-body'],
-        'diarsipkan' => ['Diarsipkan', 'bg-line text-day-empty'],
+        'diarsipkan' => ['Diarsipkan', 'bg-day text-body'],
         'nonaktif' => ['Nonaktif', 'bg-line text-body'],
         default => [Str::headline($status), 'bg-line text-body'],
     };

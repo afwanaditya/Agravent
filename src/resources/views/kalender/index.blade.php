@@ -13,10 +13,19 @@
         'draft', 'revisi' => 'border-dashed border-primary bg-white text-primary',
         'jadwal_berubah' => 'border-accent bg-accent text-ink',
         'dibatalkan' => 'border-danger-soft bg-danger-soft text-danger-text line-through',
-        default => 'border-line bg-line text-body',
+        default => 'border-day bg-day text-body',
     };
     $isConflictDay = fn ($date): bool => $conflicts->contains(fn (array $pair): bool => $pair['start']->lte($date) && $pair['end']->gte($date));
-    $agenda = collect($weeks)->flatten(1)->filter(fn (array $day): bool => $day['date']->isSameMonth($month) && $day['events']->isNotEmpty());
+    $monthEvents = $events->filter(fn ($event): bool => $event->tanggal_mulai->lte($month->endOfMonth()) && $event->tanggal_selesai->gte($month));
+    // Di agenda tiap event tampil sekali: di tanggal mulainya, atau di "Sedang berlangsung" bila mulai sebelum bulan ini.
+    [$ongoingEvents, $startingEvents] = $monthEvents->partition(fn ($event): bool => $event->tanggal_mulai->lt($month));
+    $agenda = $startingEvents->groupBy(fn ($event): string => $event->tanggal_mulai->toDateString())
+        ->when($ongoingEvents->isNotEmpty(), fn ($days) => $days->prepend($ongoingEvents, 'berlangsung'));
+    $conflictRanges = fn ($event) => $conflicts
+        ->filter(fn (array $pair): bool => in_array($event->id_event, [$pair['events'][0]->id_event, $pair['events'][1]->id_event], true))
+        ->map(fn (array $pair): string => \App\Models\Event::shortDateRange($pair['start'], $pair['end']))
+        ->unique()
+        ->implode('; ');
     $circle = 'focus-ring flex size-[50px] items-center justify-center rounded-full border-2 border-ink motion-safe:transition-colors';
     $fieldClasses = 'mt-1.5 block min-h-11 rounded-full border-2 border-ink bg-white px-4 py-1.5 focus:outline-3 focus:outline-offset-1 focus:outline-accent';
     $linkClasses = 'focus-ring inline-flex min-h-11 items-center rounded-lg font-semibold underline decoration-2 underline-offset-4';
@@ -132,18 +141,25 @@
 
                 {{-- Pengganti kalender di layar sempit. --}}
                 <ol aria-label="Agenda {{ $monthLabel }}" class="space-y-4 sm:hidden">
-                    @forelse ($agenda as $day)
-                        @php($hasConflict = $isConflictDay($day['date']))
+                    @forelse ($agenda as $date => $dayEvents)
+                        @php
+                            $startDate = $date === 'berlangsung' ? null : $dayEvents->first()->tanggal_mulai;
+                            $hasConflict = $startDate !== null && $isConflictDay($startDate);
+                        @endphp
                         <li @class(['fade-up rounded-[20px] border-2 p-4', 'border-danger bg-danger-soft' => $hasConflict, 'border-ink bg-white' => ! $hasConflict]) style="animation-delay: {{ min($loop->index, 8) * 60 }}ms">
-                            <h3 @class(['font-serif text-[26px] leading-8', 'text-danger-text' => $hasConflict])>{{ $day['date']->locale('id')->translatedFormat('l, j F') }}</h3>
-                            @if ($hasConflict)
-                                <p class="text-sm font-semibold text-danger-text">Bentrok lokasi</p>
-                            @endif
+                            <h3 @class(['font-serif text-[26px] leading-8', 'text-danger-text' => $hasConflict])>{{ $startDate?->locale('id')->translatedFormat('l, j F') ?? 'Sedang berlangsung' }}</h3>
                             <ul class="mt-2 space-y-3">
-                                @foreach ($day['events'] as $event)
-                                    <li class="border-t border-line-strong pt-3">
+                                @foreach ($dayEvents as $event)
+                                    @php($ranges = $conflictRanges($event))
+                                    <li data-agenda-event="{{ $event->id_event }}" class="border-t border-line-strong pt-3">
                                         <a href="{{ route('event.show', $event) }}" @class(['focus-ring font-bold wrap-anywhere underline underline-offset-4', 'line-through' => $event->isCancelled()])>{{ $event->nama_event }}</a>
+                                        @unless ($event->tanggal_mulai->isSameDay($event->tanggal_selesai))
+                                            <p class="mt-1 text-sm font-semibold">{{ $event->shortDateRangeLabel() }}</p>
+                                        @endunless
                                         <p class="mt-1 text-sm text-body">{{ $event->waktu_mulai }} sampai {{ $event->waktu_selesai }} WIB · {{ $event->location->nama_lokasi }}</p>
+                                        @if ($ranges !== '')
+                                            <p class="mt-1 text-sm font-semibold text-danger-text">Bentrok lokasi: {{ $ranges }}</p>
+                                        @endif
                                         <x-badge :status="$event->displayStatus()" class="mt-2" />
                                     </li>
                                 @endforeach

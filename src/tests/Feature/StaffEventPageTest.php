@@ -144,6 +144,48 @@ class StaffEventPageTest extends AuthTestCase
         $this->get('/kalender?bulan=2028-01')->assertSee('Januari 2028')->assertSee('Tidak ada event pada bulan ini.')->assertDontSee('lainnya');
     }
 
+    public function test_mobile_agenda_lists_each_event_once(): void
+    {
+        $create = fn (string $name, string $from, string $until, array $extra = []): Event => Event::factory()
+            ->create(['nama_event' => $name, 'tanggal_mulai' => $from, 'tanggal_selesai' => $until, ...$extra]);
+        $long = $create('Pameran Panjang', '2027-06-01', '2027-08-31');
+        $starting = $create('Pasar Seni', '2027-07-10', '2027-07-14');
+        $clash = $create('Gelar Karya', '2027-07-12', '2027-08-02', ['id_lokasi' => $starting->id_lokasi]);
+        $create('Juni Saja', '2027-06-29', '2027-06-30');
+        $this->actingAs($this->createUser('staf_dinas'));
+
+        $agenda = $this->agenda('2027-07');
+        $this->assertSame([$long->id_event, $starting->id_event, $clash->id_event], $agenda['ids']);
+        $this->assertStringContainsString('1 Jun sampai 31 Agu 2027', $agenda['text']);
+        $this->assertMatchesRegularExpression('~Sedang berlangsung.*Pameran Panjang.*Sabtu, 10 Juli.*Pasar Seni.*Senin, 12 Juli.*Gelar Karya~s', $agenda['text']);
+        $this->assertSame(2, substr_count($agenda['text'], 'Bentrok lokasi: 12 sampai 14 Jul 2027'));
+        $this->assertSame(1, substr_count($agenda['html'], 'border-danger bg-danger-soft'));
+
+        $this->assertSame([$long->id_event, $clash->id_event], $this->agenda('2027-08')['ids']);
+        $this->assertStringNotContainsString('Bentrok', $this->agenda('2027-08')['text']);
+        $this->assertStringNotContainsString('Sedang berlangsung', $this->agenda('2027-09')['text']);
+    }
+
+    public function test_conflict_running_since_last_month_is_marked_in_the_agenda(): void
+    {
+        $event = Event::factory()->create(['tanggal_mulai' => '2027-06-20', 'tanggal_selesai' => '2027-07-05']);
+        Event::factory()->create(['id_lokasi' => $event->id_lokasi, 'tanggal_mulai' => '2027-06-25', 'tanggal_selesai' => '2027-07-03']);
+
+        $this->actingAs($this->createUser('kepala_dinas'));
+        $this->assertSame(2, substr_count($this->agenda('2027-07')['text'], 'Bentrok lokasi: 25 Jun sampai 3 Jul 2027'));
+    }
+
+    /**
+     * @return array{html: string, text: string, ids: array<int, int>}
+     */
+    private function agenda(string $month): array
+    {
+        preg_match('~<ol aria-label="Agenda.*?</ol>~s', $this->get("/kalender?bulan={$month}")->assertOk()->getContent(), $matches);
+        preg_match_all('~data-agenda-event="(\d+)"~', $matches[0], $ids);
+
+        return ['html' => $matches[0], 'text' => strip_tags($matches[0]), 'ids' => array_map(intval(...), $ids[1])];
+    }
+
     public function test_query_count_does_not_grow_with_events(): void
     {
         $location = Location::factory()->create();
