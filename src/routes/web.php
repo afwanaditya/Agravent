@@ -4,6 +4,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CalendarController;
+use App\Http\Controllers\DatabaseHealthController;
 use App\Http\Controllers\EvaluationValidationController;
 use App\Http\Controllers\EventCategoryController;
 use App\Http\Controllers\EventController;
@@ -44,6 +45,9 @@ Route::controller(GuideReaderController::class)->where(['panduan' => '[0-9]{1,9}
         Route::get('/panduan/{panduan}/unduh', 'download')->name('panduan.download');
     });
 });
+
+// Dipanggil monitoring setiap menit, jadi tanpa sesi agar tidak menumpuk berkas sesi.
+Route::get('/health/db', DatabaseHealthController::class)->withoutMiddleware('web')->name('health.db');
 
 // Contoh komponen desain versi 2, hanya untuk pengecekan di komputer pengembang.
 if (app()->environment('local')) {
