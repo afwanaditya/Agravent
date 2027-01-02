@@ -1,79 +1,113 @@
 @php
     $heading = $promotion?->judul_promosi ?? $event->nama_event;
     $isCancelled = $event->isCancelled();
+    $isChanged = $event->hasChangedSchedule();
     $location = $event->location;
     $mapUrl = 'https://www.google.com/maps/search/?'.http_build_query(['api' => 1, 'query' => "{$location->nama_lokasi}, {$location->alamat}, {$location->kecamatan}"]);
+    $container = 'mx-auto max-w-7xl px-5 sm:px-8';
+
+    // Tanda bintang dipakai x-title sebagai penanda huruf serif, jadi yang ada di nama event diganti.
+    $words = explode(' ', str_replace('*', '∗', Str::squish($heading)));
+    $lastWord = array_pop($words);
+    $titleText = trim(implode(' ', $words)." *{$lastWord}*");
+
+    // Persentase lebar kolom agar judul muat tiga baris dan kata terpanjangnya tidak terpotong.
+    $longestWord = max(array_map(mb_strlen(...), [...$words, $lastWord]));
+    $titleWidth = round(min(370 / max(1, mb_strlen($heading)), 140 / max(1, $longestWord)), 2);
 @endphp
 
-<x-layouts.portal :title="$heading">
-    <article class="mx-auto max-w-7xl px-5 pt-6 pb-20 sm:px-8 sm:pt-10">
-        <a href="{{ route('beranda', ['bulan' => $event->tanggal_mulai->format('Y-m')]) }}#kalender" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-field bg-white px-5 text-sm font-semibold transition-colors hover:bg-cream">
+<x-layouts.portal :title="$heading" :version="2">
+    @if ($isCancelled || $isChanged)
+        <div @class(['border-y-2 border-ink', 'bg-danger-soft text-danger-text' => $isCancelled, 'bg-warning-soft text-ink' => $isChanged])>
+            <p class="{{ $container }} py-4">
+                <strong>{{ $isCancelled ? 'Dibatalkan' : 'Jadwal Berubah' }}.</strong>
+                {{ $isCancelled ? 'Event ini tidak jadi diselenggarakan.' : 'Periksa jadwal terbaru di halaman ini.' }}
+                <a href="#pengumuman" class="focus-ring rounded-sm font-semibold underline underline-offset-4">Baca pengumumannya</a>
+            </p>
+        </div>
+    @endif
+
+    <article class="{{ $container }} pt-6 pb-20 sm:pt-8 sm:pb-28">
+        <x-button variant="secondary" :href="route('portal.search', ['bulan' => $event->tanggal_mulai->format('Y-m')])">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M20 12H4m6-6-6 6 6 6" /></svg>
             Kembali ke kalender
-        </a>
+        </x-button>
 
-        <div class="mt-6 grid gap-8 md:grid-cols-[5fr_7fr] md:gap-12 lg:gap-16">
-            <div>
-                <div data-animasi="tirai" class="aspect-[4/5] overflow-hidden rounded-[1.75rem]"><x-event-poster :event="$event" :promotion="$promotion" :lazy="false" /></div>
-            </div>
-
-            <div class="min-w-0">
-                <div data-animasi="hero" class="flex flex-wrap gap-2">
-                    <span class="inline-flex items-center rounded-full bg-success-soft px-3 py-1 text-sm font-semibold text-primary">{{ $event->category->nama_kategori }}</span>
-                    @unless ($isCancelled)
-                        <span class="inline-flex items-center rounded-full border border-primary px-3 py-1 text-sm font-semibold text-primary">Izin disetujui Dinas</span>
-                    @endunless
-                    <x-public-event-label :event="$event" />
-                </div>
-
-                <h1 data-animasi="hero" class="mt-5 text-4xl leading-[1.05] font-bold tracking-[-0.04em] wrap-break-word sm:text-5xl lg:text-6xl">{{ $heading }}</h1>
+        <div class="mt-10 grid items-end gap-x-10 gap-y-6 lg:grid-cols-[1fr_auto]">
+            <div class="@container min-w-0">
+                <x-title variant="public" :text="$titleText" size="leading-[0.9] tracking-[-0.05em] wrap-break-word" style="font-size: clamp(1.75rem, {{ $titleWidth }}cqw, 9rem)" />
                 @if ($heading !== $event->nama_event)
-                    <p data-animasi="hero" class="mt-3 text-lg text-muted">{{ $event->nama_event }}</p>
+                    <p data-animasi="hero" class="mt-5 text-lg text-body">{{ $event->nama_event }}</p>
                 @endif
-
-                <p data-animasi="hero" class="mt-6 max-w-prose text-lg leading-relaxed whitespace-pre-line wrap-break-word">{{ $promotion?->deskripsi_publik ?? $event->deskripsi }}</p>
-
-                <dl data-animasi="hero" class="mt-8 grid gap-3 sm:grid-cols-2 [&_dd]:mt-1 [&_dt]:text-sm [&_dt]:text-muted [&>div]:min-w-0 [&>div]:rounded-card [&>div]:bg-white [&>div]:p-5 [&>div]:wrap-break-word">
-                    <div><dt>Tanggal</dt><dd @class(['text-lg font-semibold', 'line-through' => $isCancelled])>{{ $event->dateRangeLabel() }}</dd></div>
-                    <div><dt>Waktu</dt><dd @class(['text-lg font-semibold tabular-nums', 'line-through' => $isCancelled])>{{ $event->waktu_mulai }}–{{ $event->waktu_selesai }} WIB</dd></div>
-                    <div>
-                        <dt>Lokasi</dt>
-                        <dd class="text-lg font-semibold">{{ $location->nama_lokasi }}</dd>
-                        <dd class="text-sm text-muted">{{ $location->alamat }}, {{ $location->kecamatan }}</dd>
-                    </div>
-                    <div><dt>Penyelenggara</dt><dd class="text-lg font-semibold">{{ $event->organizer->nama_organisasi }}</dd></div>
-                </dl>
-
-                <div data-animasi="hero" class="mt-6 flex flex-wrap items-center gap-3">
-                    <x-primary-button :href="$mapUrl" target="_blank" rel="noopener">Buka di peta<span class="sr-only"> (tab baru)</span></x-primary-button>
-                    <button type="button" hidden data-bagikan="{{ route('portal.event', $event) }}" class="min-h-11 rounded-control border border-primary px-5 py-2 font-semibold text-primary transition-colors hover:bg-white">Bagikan</button>
-                    <p role="status" data-bagikan-status class="text-sm text-muted"></p>
-                </div>
-
-                @if ($promotion)
-                    <section aria-labelledby="info-pelaksanaan" class="mt-10">
-                        <h2 id="info-pelaksanaan" class="text-2xl font-bold tracking-[-0.03em]">Info pelaksanaan</h2>
-                        <p class="mt-3 max-w-prose leading-relaxed whitespace-pre-line wrap-break-word">{{ $promotion->info_pelaksanaan }}</p>
-                    </section>
-                @endif
+            </div>
+            <div data-animasi="hero" class="flex flex-wrap gap-2 lg:flex-col lg:items-end">
+                <span class="inline-flex items-center rounded-full border-2 border-ink px-3 py-1 text-[13px] leading-5 font-semibold">{{ $event->category->nama_kategori }}</span>
+                @unless ($isCancelled)
+                    <x-badge status="disetujui">Izin disetujui Dinas</x-badge>
+                @endunless
             </div>
         </div>
 
-        <section aria-labelledby="riwayat-pengumuman" data-animasi="baris" class="mt-12 rounded-card bg-white p-6 sm:mt-16 sm:p-8">
-            <h2 id="riwayat-pengumuman" class="text-2xl font-bold tracking-[-0.03em]">Riwayat pengumuman</h2>
-            @if ($isCancelled || $event->hasChangedSchedule())
-                <div class="mt-5 flex items-start gap-4">
-                    <span aria-hidden="true" @class(['mt-1.5 size-3 shrink-0 rounded-full', 'bg-danger' => $isCancelled, 'bg-accent' => ! $isCancelled])></span>
-                    <div class="min-w-0">
-                        <h3 class="font-semibold">{{ $isCancelled ? 'Event dibatalkan' : 'Perubahan jadwal' }}</h3>
-                        @if ($event->alasan_perubahan)
-                            <p class="mt-1 max-w-prose whitespace-pre-line wrap-break-word">{{ $event->alasan_perubahan }}</p>
-                        @endif
+        <div class="mt-16 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+            <x-public.event-gallery :photos="$promotion?->poster_path ? [['src' => $promotion->posterUrl(), 'alt' => 'Poster '.$event->nama_event]] : []" class="w-full max-w-xl">
+                <x-sticker :text="$event->dateRangeLabel()"><span class="font-serif text-5xl leading-none">{{ $event->tanggal_mulai->day }}</span></x-sticker>
+            </x-public.event-gallery>
+
+            <div class="min-w-0">
+                <p data-animasi="hero" class="text-[21px] leading-relaxed whitespace-pre-line wrap-break-word">{{ $promotion?->deskripsi_publik ?? $event->deskripsi }}</p>
+
+                <dl data-animasi="hero" class="mt-10 border-t-2 border-ink [&_dd]:min-w-0 [&_dd]:font-semibold [&_dd]:wrap-break-word [&_dt]:pt-1 [&_dt]:text-xs [&_dt]:font-medium [&_dt]:tracking-[0.12em] [&_dt]:text-body [&_dt]:uppercase [&>div]:grid [&>div]:grid-cols-[7.5rem_1fr] [&>div]:gap-4 [&>div]:border-b [&>div]:border-line-strong [&>div]:py-4 sm:[&>div]:grid-cols-[10rem_1fr]">
+                    <div><dt>Tanggal</dt><dd @class(['line-through' => $isCancelled])>{{ $event->dateRangeLabel() }}</dd></div>
+                    <div><dt>Waktu</dt><dd @class(['tabular-nums', 'line-through' => $isCancelled])>{{ $event->waktu_mulai }}–{{ $event->waktu_selesai }} WIB</dd></div>
+                    <div>
+                        <dt>Lokasi</dt>
+                        <dd>{{ $location->nama_lokasi }}<span class="mt-0.5 block text-sm font-normal text-body">{{ $location->alamat }}, {{ $location->kecamatan }}</span></dd>
                     </div>
+                    <div><dt>Penyelenggara</dt><dd>{{ $event->organizer->nama_organisasi }}</dd></div>
+                </dl>
+
+                <div data-animasi="hero" class="mt-8 flex flex-wrap items-center gap-3">
+                    <x-button :href="$mapUrl" target="_blank" rel="noopener">Buka di peta<span class="sr-only"> (tab baru)</span></x-button>
+                    <x-button variant="secondary" type="button" hidden data-bagikan="{{ route('portal.event', $event) }}">Bagikan</x-button>
+                    <p role="status" data-bagikan-status class="text-sm text-body"></p>
                 </div>
-            @else
-                <p class="mt-3 text-muted">Belum ada perubahan jadwal atau pembatalan.</p>
-            @endif
-        </section>
+
+                @if ($promotion)
+                    <section aria-labelledby="info-pelaksanaan" class="mt-12">
+                        <h2 id="info-pelaksanaan" class="text-[26px] font-semibold tracking-[-0.03em]">Info pelaksanaan</h2>
+                        <p class="mt-3 max-w-prose leading-relaxed whitespace-pre-line wrap-break-word">{{ $promotion->info_pelaksanaan }}</p>
+                    </section>
+                @endif
+
+                <section id="pengumuman" aria-labelledby="judul-pengumuman" class="mt-12 scroll-mt-6 rounded-card bg-ink p-7 text-cream sm:p-8">
+                    <h2 id="judul-pengumuman" class="text-3xl font-semibold tracking-[-0.03em]">Pengumuman <em class="font-serif font-normal text-accent italic">terakhir</em></h2>
+                    @if ($isCancelled || $isChanged)
+                        <h3 class="mt-5 font-semibold">{{ $isCancelled ? 'Event dibatalkan' : 'Perubahan jadwal' }}</h3>
+                        @if ($event->alasan_perubahan)
+                            <p class="mt-1 leading-relaxed whitespace-pre-line wrap-break-word text-on-ink">{{ $event->alasan_perubahan }}</p>
+                        @endif
+                    @else
+                        <p class="mt-4 text-on-ink">Belum ada perubahan jadwal.</p>
+                    @endif
+                </section>
+            </div>
+        </div>
     </article>
+
+    @if ($relatedEvents->isNotEmpty())
+        <section aria-labelledby="event-lainnya" class="{{ $container }} pb-20 sm:pb-28">
+            <x-title id="event-lainnya" as="h2" variant="public" text="Event *lainnya*" size="text-[clamp(3.25rem,9vw,8rem)] leading-[0.88] tracking-[-0.05em]" />
+            <ul class="mt-10 grid gap-x-6 gap-y-10 md:grid-cols-3">
+                @foreach ($relatedEvents as $related)
+                    <li>
+                        <a href="{{ route('portal.event', $related) }}" class="poster-hover focus-ring block rounded-[22px]">
+                            <x-photo :src="$related->livePromotion()?->posterUrl()" alt="" ratio="4/3" :tone="$loop->even ? 'primary-deep' : 'primary'" />
+                            <h3 class="mt-4 text-[22px] leading-tight font-semibold tracking-[-0.03em] wrap-break-word">{{ $related->nama_event }}</h3>
+                            <p class="mt-1.5 text-body">{{ $related->dateRangeLabel() }} · {{ $related->location->nama_lokasi }}</p>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 </x-layouts.portal>

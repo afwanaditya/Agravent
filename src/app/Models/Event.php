@@ -178,6 +178,16 @@ class Event extends Model
     }
 
     /**
+     * Yang belum selesai lebih dulu, lalu menurut tanggal mulai.
+     */
+    public function scopeUpcomingFirst(Builder $query): void
+    {
+        $query->orderByRaw('CASE WHEN tanggal_selesai >= ? THEN 0 ELSE 1 END', [now('Asia/Jakarta')->toDateString()])
+            ->orderBy('tanggal_mulai')
+            ->orderBy('id_event');
+    }
+
+    /**
      * Event yang rentang tanggalnya beririsan dengan rentang yang diberikan.
      * Batas null berarti tidak dibatasi.
      */

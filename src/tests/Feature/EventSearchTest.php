@@ -8,6 +8,7 @@ use App\Models\EventPromotion;
 use App\Models\Location;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\AuthTestCase;
@@ -89,6 +90,69 @@ class EventSearchTest extends AuthTestCase
         $this->get('/event?page=999999999999999999')->assertRedirectContains('page=2');
     }
 
+    public function test_without_filters_current_month_calendar_is_shown(): void
+    {
+        $this->travelTo('2027-05-10 09:00:00');
+        $this->event(['nama_event' => 'Acara Mei']);
+        $this->event(['nama_event' => 'Acara Juli', 'tanggal_mulai' => '2027-07-01', 'tanggal_selesai' => '2027-07-02']);
+
+        $page = $this->get('/event')->assertOk()->assertSee('Kalender Mei 2027');
+
+        $this->assertSame(['Acara Mei'], $this->calendarEventNames($page));
+        $this->assertSame(['Acara Juli', 'Acara Mei'], $page->viewData('events')->pluck('nama_event')->all());
+        $page->assertSeeInOrder(['datang</em>', 'Acara Juli', 'Sudah selesai', 'Acara Mei'], false);
+    }
+
+    public function test_requested_month_changes_only_the_calendar_and_keeps_filters(): void
+    {
+        $music = EventCategory::factory()->create();
+        $this->event(['nama_event' => 'Musik Mei', 'id_kategori' => $music]);
+        $this->event(['nama_event' => 'Musik Juli', 'id_kategori' => $music, 'tanggal_mulai' => '2027-07-01', 'tanggal_selesai' => '2027-07-02']);
+        $this->event(['nama_event' => 'Kuliner Juli', 'tanggal_mulai' => '2027-07-01', 'tanggal_selesai' => '2027-07-02']);
+        $this->event(['nama_event' => 'Draf Juli', 'id_kategori' => $music, 'tanggal_mulai' => '2027-07-01', 'tanggal_selesai' => '2027-07-02', 'status_event' => Event::STATUS_DRAFT]);
+
+        $page = $this->get("/event?bulan=2027-07&kategori={$music->id_kategori}")->assertOk()->assertSee('Kalender Juli 2027')->assertDontSee('Draf Juli');
+
+        $this->assertSame(['Musik Juli'], $this->calendarEventNames($page));
+        $this->assertSame(['Musik Mei', 'Musik Juli'], $page->viewData('events')->pluck('nama_event')->all());
+
+        foreach (['2027-06', '2027-08'] as $month) {
+            $page->assertSee(route('portal.search', ['kategori' => $music->id_kategori, 'bulan' => $month]));
+        }
+    }
+
+    public function test_filters_without_month_hide_the_calendar(): void
+    {
+        $this->event(['nama_event' => 'Festival']);
+
+        $this->get('/event?q=festival')->assertOk()->assertSee('event</em>', false)->assertDontSee('id="kalender"', false)->assertSee('1 event ditemukan');
+    }
+
+    #[DataProvider('invalidMonths')]
+    public function test_invalid_month_is_ignored(string $query): void
+    {
+        $this->travelTo('2027-05-10 09:00:00');
+        $this->event(['nama_event' => 'Festival']);
+
+        $this->get("/event?{$query}")->assertOk()->assertSee('Kalender Mei 2027');
+        $this->get("/event?q=festival&{$query}")->assertOk()->assertDontSee('id="kalender"', false);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function invalidMonths(): array
+    {
+        return ['kosong' => ['bulan='], 'bulan 13' => ['bulan=2027-13'], 'teks' => ['bulan=juni'], 'array' => ['bulan[]=2027-06']];
+    }
+
+    public function test_pagination_keeps_requested_month(): void
+    {
+        Event::factory()->count(13)->create(['status_event' => Event::STATUS_PUBLISHED]);
+
+        $this->assertStringContainsString('bulan=2027-05&page=2', $this->get('/event?bulan=2027-05')->viewData('events')->nextPageUrl());
+    }
+
     public function test_empty_result_shows_message_and_reset(): void
     {
         $this->event();
@@ -96,8 +160,8 @@ class EventSearchTest extends AuthTestCase
         $this->get('/event?q=tidakada')->assertOk()
             ->assertSee('Tidak ada event yang cocok')
             ->assertSee('Coba kata kunci lain')
-            ->assertSee('Reset filter');
-        $this->get('/event')->assertSee('1 event ditemukan')->assertDontSee('Reset filter');
+            ->assertSee('Hapus filter');
+        $this->get('/event')->assertSee('1 event ditemukan')->assertDontSee('Hapus filter');
     }
 
     public function test_options_come_from_active_master_data(): void
@@ -182,6 +246,14 @@ class EventSearchTest extends AuthTestCase
         $events = $this->get(route('portal.search', $query))->assertOk()->viewData('events');
 
         $this->assertEqualsCanonicalizing($names, $events->pluck('nama_event')->all());
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function calendarEventNames(TestResponse $page): array
+    {
+        return collect($page->viewData('weeks'))->pluck('bars')->collapse()->pluck('event.nama_event')->unique()->values()->all();
     }
 
     private function queryCount(string $url): int

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\BuildsMonthCalendar;
 use App\Http\Controllers\Concerns\ReadsQueryFilters;
+use App\Http\Controllers\Concerns\ResolvesRequestedMonth;
 use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\Location;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -17,7 +20,9 @@ use Illuminate\View\View;
 
 class EventSearchController extends Controller
 {
+    use BuildsMonthCalendar;
     use ReadsQueryFilters;
+    use ResolvesRequestedMonth;
 
     private const PER_PAGE = 12;
 
@@ -41,25 +46,40 @@ class EventSearchController extends Controller
             'kecamatan' => $this->selectedOption($request->query('kecamatan'), $districtOptions),
         ], fn (?string $value): bool => $value !== null);
 
-        $events = Event::query()
+        // Filter tanpa bulan berarti mencari di semua bulan, sehingga kalendernya tidak ditampilkan.
+        $requestedMonth = $this->validMonth($request->query('bulan'));
+        $showsCalendar = $requestedMonth !== null || $filters === [];
+        $month = $this->requestedMonth($request->query('bulan'));
+
+        $matchingEvents = Event::query()
             ->publiclyVisible()
-            ->with(['category', 'location', 'promotion'])
             ->betweenDates($from, $until)
             ->when($filters['q'] ?? null, fn (Builder $query, string $keywords) => $query->matchingKeywords($keywords))
             ->when($filters['kategori'] ?? null, fn (Builder $query, string $id) => $query->where('id_kategori', (int) $id))
             ->when($filters['lokasi'] ?? null, fn (Builder $query, string $id) => $query->where('id_lokasi', (int) $id))
-            ->when($filters['kecamatan'] ?? null, fn (Builder $query, string $district) => $query->whereRelation('location', 'kecamatan', $district))
-            ->orderByRaw('CASE WHEN tanggal_selesai >= ? THEN 0 ELSE 1 END', [CarbonImmutable::today('Asia/Jakarta')->toDateString()])
-            ->orderBy('tanggal_mulai')
-            ->orderBy('id_event')
+            ->when($filters['kecamatan'] ?? null, fn (Builder $query, string $district) => $query->whereRelation('location', 'kecamatan', $district));
+
+        $events = $matchingEvents->clone()
+            ->with(['category', 'location', 'promotion'])
+            ->upcomingFirst()
             ->paginate(self::PER_PAGE, page: min(Paginator::resolveCurrentPage(), self::MAX_PAGE))
-            ->appends($filters);
+            ->appends([...$filters, ...($requestedMonth ? ['bulan' => $requestedMonth->format('Y-m')] : [])]);
 
         if ($events->currentPage() > $events->lastPage()) {
             return redirect()->to($events->url($events->lastPage()));
         }
 
+        $calendarEvents = $showsCalendar
+            ? $matchingEvents->betweenDates(...$this->calendarRange($month))
+                ->orderBy('tanggal_mulai')->orderBy('waktu_mulai')->orderBy('id_event')->get()
+            : new EloquentCollection;
+
         return view('portal.search', [
+            'showsCalendar' => $showsCalendar,
+            'month' => $month,
+            'requestedMonth' => $requestedMonth,
+            'weeks' => $showsCalendar ? $this->weeks($calendarEvents, $month) : [],
+            'today' => CarbonImmutable::today('Asia/Jakarta')->toDateString(),
             'events' => $events,
             'filters' => $filters,
             'filterLabels' => $this->filterLabels($filters, $categoryOptions, $locationOptions),

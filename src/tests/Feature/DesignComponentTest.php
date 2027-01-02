@@ -47,6 +47,15 @@ class DesignComponentTest extends TestCase
         $this->blade('<x-photo src="candi.jpg" alt="Candi" />')->assertSee('alt="Candi"', false);
     }
 
+    public function test_gallery_shows_small_photos_only_when_available(): void
+    {
+        $photo = ['src' => 'candi.jpg', 'alt' => 'Candi'];
+
+        $this->blade('<x-public.event-gallery :photos="$photos" />', ['photos' => [$photo]])->assertSee('object-contain')->assertDontSee('<ul', false);
+        $gallery = $this->blade('<x-public.event-gallery :photos="$photos" />', ['photos' => array_fill(0, 6, $photo)]);
+        $this->assertSame(4, substr_count((string) $gallery, '<img'));
+    }
+
     #[DataProvider('roles')]
     public function test_sidebar_shows_every_menu_of_the_role(string $role): void
     {

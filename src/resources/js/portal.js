@@ -13,7 +13,7 @@ const animateOpening = () => {
         timeline.fromTo(
             poster,
             { opacity: 1, clipPath: 'inset(0% 0% 0% 100%)' },
-            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut', clearProps: 'opacity,clipPath' },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power3.inOut', clearProps: 'opacity,clipPath' },
             0,
         );
     }

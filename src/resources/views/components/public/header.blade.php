@@ -4,7 +4,7 @@
 @php
     $active ??= match (true) {
         request()->routeIs('beranda') => 'beranda',
-        request()->routeIs('portal.search', 'portal.event') => 'kalender',
+        request()->routeIs('portal.search') => 'kalender',
         request()->routeIs('portal.panduan.*') => 'panduan',
         default => null,
     };

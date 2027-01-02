@@ -33,6 +33,10 @@
         default => ['col-span-2 row-span-2', '', '', 'col-span-2'],
     };
 
+    // Kotak kategori terakhir melebar mengisi sisa kolom di barisnya.
+    $categoryColumns = max(1, min(5, $categories->count()));
+    $lastSpan = fn (int $columns): int => $columns - (max(1, $categories->count()) - 1) % $columns;
+
     $sectionTitle = 'text-[clamp(3.25rem,9vw,8rem)] leading-[0.88] tracking-[-0.05em]';
     $container = 'mx-auto max-w-7xl px-5 sm:px-8';
     $hasCalendarEvents = collect($weeks)->contains(fn (array $week): bool => $week['bars'] !== []);
@@ -45,11 +49,7 @@
                 <x-title variant="public" :text="['Jogja', '*selalu*', 'punya', 'acara']" dot size="text-[clamp(72px,12vw,168px)] leading-[0.86] tracking-[-0.055em]" />
                 <p data-animasi="hero" class="mt-8 max-w-xl text-xl leading-relaxed text-body">Pameran, karnaval, festival, dan pasar kuliner di Kota Yogyakarta. Semua yang tampil di sini sudah mendapat izin Dinas.</p>
                 <form method="GET" action="{{ route('portal.search') }}" role="search" data-form-pencarian data-animasi="hero" class="mt-8 max-w-xl">
-                    <div class="form-pill flex items-center rounded-full border-2 border-ink bg-white p-1.5">
-                        <label for="q" class="sr-only">Cari nama atau deskripsi event</label>
-                        <input id="q" name="q" type="search" maxlength="100" placeholder="Cari event, misalnya karnaval" class="min-h-11 min-w-0 flex-1 rounded-full bg-transparent pl-3 text-ink sm:px-5">
-                        <x-button>Cari</x-button>
-                    </div>
+                    <x-public.search-field placeholder="Cari event, misalnya karnaval" />
                     <a href="{{ route('portal.search') }}" class="focus-ring mt-2 ml-5 inline-flex min-h-11 items-center rounded-sm text-sm font-medium underline underline-offset-4 hover:decoration-2">Filter tanggal, kategori, dan lokasi</a>
                 </form>
             </div>
@@ -138,86 +138,19 @@
     <section id="kalender" aria-labelledby="judul-kalender" class="{{ $container }} scroll-mt-6 pt-16 sm:pt-24">
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
             <x-title id="judul-kalender" as="h2" variant="public" :text="['Kalender', '*'.$monthLabel.'*']" :size="$sectionTitle" />
-            <nav aria-label="Navigasi bulan" class="flex items-center gap-2">
-                <a href="{{ $homeUrl($month->subMonth(), $selectedCategory) }}#kalender" rel="prev" aria-label="Bulan sebelumnya" class="focus-ring flex size-12 items-center justify-center rounded-full border-2 border-ink transition-colors hover:bg-ink hover:text-cream">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="m15 5-7 7 7 7" /></svg>
-                </a>
-                <x-button variant="secondary" :href="$homeUrl(null, $selectedCategory).'#kalender'" class="min-h-12 whitespace-nowrap">Bulan ini</x-button>
-                <a href="{{ $homeUrl($month->addMonth(), $selectedCategory) }}#kalender" rel="next" aria-label="Bulan berikutnya" class="focus-ring flex size-12 items-center justify-center rounded-full border-2 border-ink bg-ink text-cream transition-colors hover:border-primary hover:bg-primary">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5"><path d="m9 5 7 7-7 7" /></svg>
-                </a>
-            </nav>
+            <x-public.month-nav
+                :previous="$homeUrl($month->subMonth(), $selectedCategory).'#kalender'"
+                :current="$homeUrl(null, $selectedCategory).'#kalender'"
+                :next="$homeUrl($month->addMonth(), $selectedCategory).'#kalender'" />
         </div>
 
-        <ul aria-label="Filter kategori" class="mt-8 flex flex-wrap gap-2">
-            @foreach (collect(['' => 'Semua'])->union($categoryOptions) as $id => $name)
-                @php($isSelected = (string) $id === (string) $selectedCategory)
-                <li>
-                    <a href="{{ $homeUrl($shownMonth, $id) }}#kalender" @if ($isSelected) aria-current="true" @endif
-                        @class([
-                            'focus-ring flex min-h-11 items-center rounded-full border-2 border-ink px-5 text-sm font-semibold transition-colors',
-                            'bg-ink text-cream' => $isSelected,
-                            'hover:bg-white' => ! $isSelected,
-                        ])>{{ $name }}</a>
-                </li>
-            @endforeach
-        </ul>
+        <x-public.category-pills :options="$categoryOptions" :selected="$selectedCategory" :url="fn ($id) => $homeUrl($shownMonth, $id).'#kalender'" class="mt-8" />
 
-        <div class="mt-6 overflow-hidden rounded-3xl border-2 border-ink bg-white">
-            <div role="region" aria-label="Kalender {{ $monthLabel }}" tabindex="0" class="overflow-x-auto focus-visible:-outline-offset-4">
-                <div class="min-w-[46rem]">
-                    <div class="grid grid-cols-7 bg-ink py-3 text-xs font-semibold tracking-[0.1em] text-cream uppercase">
-                        @foreach (['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as $dayName)
-                            <div class="px-3">{{ $dayName }}</div>
-                        @endforeach
-                    </div>
-
-                    @foreach ($weeks as $week)
-                        <div @class(['relative', 'border-t border-day' => ! $loop->first])>
-                            <div aria-hidden="true" class="absolute inset-0 grid grid-cols-7">
-                                @foreach ($week['days'] as $day)
-                                    <div @class([
-                                        'border-day',
-                                        'border-l' => ! $loop->first,
-                                        'bg-success-soft' => $day->toDateString() === $today,
-                                        'bg-cell' => $day->toDateString() !== $today && ! $day->isSameMonth($month),
-                                    ])></div>
-                                @endforeach
-                            </div>
-                            <div class="relative grid min-h-[118px] grid-flow-dense auto-rows-min grid-cols-7 gap-y-1 pb-2">
-                                @foreach ($week['days'] as $day)
-                                    @php($hasEvent = collect($week['bars'])->contains(fn (array $bar): bool => $loop->iteration >= $bar['column'] && $loop->iteration < $bar['column'] + $bar['span']))
-                                    <div class="row-start-1 px-3 pt-2" style="grid-column: {{ $loop->iteration }}">
-                                        <time datetime="{{ $day->toDateString() }}" @if ($day->toDateString() === $today) aria-current="date" @endif
-                                            @class(['font-serif text-[32px] leading-none', 'text-ink' => $hasEvent, 'text-day-empty' => ! $hasEvent])>{{ $day->day }}</time>
-                                    </div>
-                                @endforeach
-                                @foreach ($week['bars'] as $bar)
-                                    <a href="{{ route('portal.event', $bar['event']) }}" title="{{ $bar['event']->nama_event }}, {{ $bar['event']->dateRangeLabel() }}" data-animasi="bar" style="grid-column: {{ $bar['column'] }} / span {{ $bar['span'] }}"
-                                        @class([
-                                            'mx-1.5 min-w-0 truncate rounded-lg border px-2.5 py-1.5 text-sm font-medium hover:underline focus-visible:-outline-offset-2',
-                                            'border-danger bg-danger-soft text-danger-text line-through' => $bar['event']->isCancelled(),
-                                            'border-accent bg-accent text-ink' => $bar['event']->hasChangedSchedule(),
-                                            'border-primary bg-primary text-white' => ! $bar['event']->isCancelled() && ! $bar['event']->hasChangedSchedule(),
-                                        ])>{{ $bar['event']->nama_event }}@if ($bar['event']->isCancelled())<span class="sr-only"> (Dibatalkan)</span>@elseif ($bar['event']->hasChangedSchedule())<span class="sr-only"> (Jadwal Berubah)</span>@endif</a>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 text-sm text-body">
-            <ul aria-label="Keterangan warna" class="flex flex-wrap gap-x-6 gap-y-2">
-                <li class="flex items-center gap-2"><span aria-hidden="true" class="h-3 w-6 rounded-full bg-primary"></span>Terjadwal</li>
-                <li class="flex items-center gap-2"><span aria-hidden="true" class="h-3 w-6 rounded-full bg-accent"></span>Jadwal berubah</li>
-                <li class="flex items-center gap-2"><span aria-hidden="true" class="h-3 w-6 rounded-full border border-danger bg-danger-soft"></span>Dibatalkan</li>
-            </ul>
+        <x-public.calendar :month="$month" :weeks="$weeks" :today="$today" class="mt-6">
             @if ($selectedCategory !== null && ! $hasCalendarEvents)
                 <p>Tidak ada event {{ $categoryOptions[$selectedCategory] }} di kalender ini. <a href="{{ route('portal.search', ['kategori' => $selectedCategory]) }}" class="focus-ring rounded-sm font-semibold text-primary underline underline-offset-4">Lihat semua bulan</a></p>
             @endif
-        </div>
+        </x-public.calendar>
     </section>
 
     <section aria-label="Cara memakai kalender" class="{{ $container }} pt-20 sm:pt-28">
@@ -239,13 +172,14 @@
     @if ($categories->isNotEmpty())
         <section aria-labelledby="judul-kategori" class="{{ $container }} pt-16 pb-20 sm:pt-24 sm:pb-28">
             <x-title id="judul-kategori" as="h2" variant="public" text="Pilih *suasananya*" :size="$sectionTitle" />
-            <ul class="mt-10 grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-5">
+            <ul class="mt-10 grid gap-5 sm:grid-cols-2 min-[56rem]:grid-cols-3 min-[75rem]:grid-cols-[repeat(var(--kolom),minmax(0,1fr))]" style="--kolom: {{ $categoryColumns }}">
                 @foreach ($categories as $category)
-                    <li>
-                        <a href="{{ $homeUrl($shownMonth, $category->id_kategori) }}#kalender" class="focus-ring relative block h-[420px] overflow-hidden rounded-[20px]">
+                    <li @if ($loop->last) style="--sisa-2: {{ $lastSpan(2) }}; --sisa-3: {{ $lastSpan(3) }}; --sisa-lebar: {{ $lastSpan($categoryColumns) }}"
+                        class="sm:[grid-column:span_var(--sisa-2)] min-[56rem]:[grid-column:span_var(--sisa-3)] min-[75rem]:[grid-column:span_var(--sisa-lebar)]" @endif>
+                        <a href="{{ $homeUrl($shownMonth, $category->id_kategori) }}#kalender" class="focus-ring relative block h-[420px] min-[75rem]:h-[360px] overflow-hidden rounded-[20px]">
                             <x-photo :src="$category->latestEventWithPoster?->promotion->posterUrl()" alt="" ratio="auto" radius="0" :tone="$loop->even ? 'primary-deep' : 'primary'" class="photo-zoom h-full w-full" />
-                            <span class="absolute inset-x-0 bottom-0 bg-ink/82 px-6 py-5 text-cream">
-                                <span class="block text-[30px] leading-tight font-semibold tracking-[-0.03em] wrap-break-word">{{ $category->nama_kategori }}</span>
+                            <span class="absolute inset-x-0 bottom-0 bg-ink/82 px-5 py-5 text-cream">
+                                <span class="block text-[30px] leading-tight min-[75rem]:text-[26px] font-semibold tracking-[-0.03em] wrap-break-word">{{ $category->nama_kategori }}</span>
                                 <span class="mt-1 block font-medium text-accent">{{ $category->events_count }} event</span>
                             </span>
                         </a>

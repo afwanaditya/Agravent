@@ -2,18 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\BuildsMonthCalendar;
 use App\Http\Controllers\Concerns\ReadsQueryFilters;
 use App\Http\Controllers\Concerns\ResolvesRequestedMonth;
 use App\Models\Event;
 use App\Models\EventCategory;
 use Carbon\CarbonImmutable;
-use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PortalController extends Controller
 {
+    private const RELATED_LIMIT = 3;
+
+    use BuildsMonthCalendar;
     use ReadsQueryFilters;
     use ResolvesRequestedMonth;
 
@@ -22,13 +25,11 @@ class PortalController extends Controller
         $month = $this->requestedMonth($request->query('bulan'));
         $categoryOptions = EventCategory::active()->orderBy('nama_kategori')->pluck('nama_kategori', 'id_kategori');
         $selectedCategory = $this->selectedOption($request->query('kategori'), $categoryOptions);
-        $firstDay = $month->startOfWeek(CarbonInterface::MONDAY);
-        $lastDay = $month->endOfMonth()->endOfWeek(CarbonInterface::SUNDAY);
 
         $calendarEvents = Event::query()
             ->publiclyVisible()
             ->with(['category', 'location', 'promotion'])
-            ->betweenDates($firstDay, $lastDay)
+            ->betweenDates(...$this->calendarRange($month))
             ->orderBy('tanggal_mulai')
             ->orderBy('waktu_mulai')
             ->orderBy('id_event')
@@ -46,7 +47,7 @@ class PortalController extends Controller
         return view('portal.index', [
             'month' => $month,
             'events' => $monthEvents,
-            'weeks' => $this->weeks($filteredEvents, $firstDay, $lastDay),
+            'weeks' => $this->weeks($filteredEvents, $month),
             'categoryOptions' => $categoryOptions,
             'selectedCategory' => $selectedCategory,
             'nextEvent' => $monthEvents->isEmpty() ? $this->firstEventAfter($month) : null,
@@ -61,7 +62,30 @@ class PortalController extends Controller
         return view('portal.show', [
             'event' => $event->load(['category', 'location', 'organizer']),
             'promotion' => $event->livePromotion(),
+            'relatedEvents' => $this->relatedEvents($event),
         ]);
+    }
+
+    /**
+     * Event terbit lain: yang berlangsung di bulan yang sama lebih dulu, lalu
+     * yang sekategori. Di tiap kelompok, yang belum selesai didahulukan.
+     *
+     * @return Collection<int, Event>
+     */
+    private function relatedEvents(Event $event): Collection
+    {
+        return Event::query()
+            ->where('status_event', Event::STATUS_PUBLISHED)
+            ->whereKeyNot($event->getKey())
+            ->with(['location', 'promotion'])
+            ->orderByRaw('CASE WHEN tanggal_mulai <= ? AND tanggal_selesai >= ? THEN 0 WHEN id_kategori = ? THEN 1 ELSE 2 END', [
+                $event->tanggal_mulai->toImmutable()->endOfMonth()->toDateString(),
+                $event->tanggal_mulai->toImmutable()->startOfMonth()->toDateString(),
+                $event->id_kategori,
+            ])
+            ->upcomingFirst()
+            ->limit(self::RELATED_LIMIT)
+            ->get();
     }
 
     private function firstEventAfter(CarbonImmutable $month): ?Event
@@ -71,36 +95,5 @@ class PortalController extends Controller
             ->whereDate('tanggal_mulai', '>', $month->endOfMonth()->toDateString())
             ->orderBy('tanggal_mulai')
             ->first();
-    }
-
-    /**
-     * Hari per minggu beserta kolom awal (1 = Senin) dan panjang bilah tiap event.
-     *
-     * @param  Collection<int, Event>  $events
-     * @return array<int, array{days: array<int, CarbonImmutable>, bars: array<int, array{event: Event, column: int, span: int}>}>
-     */
-    private function weeks(Collection $events, CarbonImmutable $firstDay, CarbonImmutable $lastDay): array
-    {
-        $weeks = [];
-
-        for ($monday = $firstDay; $monday->lte($lastDay); $monday = $monday->addWeek()) {
-            $days = array_map(fn (int $offset): CarbonImmutable => $monday->addDays($offset), range(0, 6));
-            $bars = [];
-
-            foreach ($events as $event) {
-                $activeDays = array_keys(array_filter(
-                    $days,
-                    fn (CarbonImmutable $day): bool => $event->tanggal_mulai->lte($day) && $event->tanggal_selesai->gte($day),
-                ));
-
-                if ($activeDays !== []) {
-                    $bars[] = ['event' => $event, 'column' => $activeDays[0] + 1, 'span' => count($activeDays)];
-                }
-            }
-
-            $weeks[] = ['days' => $days, 'bars' => $bars];
-        }
-
-        return $weeks;
     }
 }

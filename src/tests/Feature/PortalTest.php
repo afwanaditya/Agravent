@@ -118,6 +118,40 @@ class PortalTest extends AuthTestCase
         $this->get('/?bulan=2027-05')->assertSee('Dibatalkan')->assertDontSee('Jadwal Berubah');
     }
 
+    public function test_detail_explains_the_latest_announcement(): void
+    {
+        $event = Event::factory()->create(['status_event' => 'terpublikasi']);
+        $url = route('portal.event', $event);
+        $this->get($url)->assertSee('Izin disetujui Dinas')->assertSee('Belum ada perubahan jadwal.')->assertDontSee('Baca pengumumannya');
+
+        $event->update(['alasan_perubahan' => 'Panggung direnovasi.']);
+        $this->get($url)->assertSeeInOrder(['Baca pengumumannya', '<h1', 'Panggung direnovasi.'], false)->assertDontSee('Belum ada perubahan jadwal.');
+
+        $event->update(['status_event' => 'dibatalkan']);
+        $this->get($url)->assertSee('Event ini tidak jadi diselenggarakan.')->assertDontSee('Izin disetujui Dinas');
+    }
+
+    public function test_related_events_prefer_same_month_then_same_category(): void
+    {
+        $this->travelTo('2027-04-01 09:00:00');
+        $create = fn (string $name, string $date, array $attributes = []): Event => Event::factory()->create([
+            'nama_event' => $name, 'status_event' => 'terpublikasi', 'tanggal_mulai' => $date, 'tanggal_selesai' => $date, ...$attributes,
+        ]);
+        $event = $create('Utama', '2027-05-10');
+        $this->get(route('portal.event', $event))->assertDontSee('id="event-lainnya"', false);
+
+        $category = ['id_kategori' => $event->id_kategori];
+        $create('Lainnya', '2027-04-20');
+        $create('Sekategori', '2027-09-01', $category);
+        $create('Sekategori selesai', '2027-01-01', $category);
+        $create('Sebulan', '2027-05-25');
+        $create('Draf', '2027-05-11', ['status_event' => 'draft']);
+        $create('Batal', '2027-05-12', ['status_event' => 'dibatalkan']);
+
+        $related = $this->get(route('portal.event', $event))->assertOk()->viewData('relatedEvents');
+        $this->assertSame(['Sebulan', 'Sekategori', 'Sekategori selesai'], $related->pluck('nama_event')->all());
+    }
+
     public function test_cancellation_reason_is_cleared_when_event_is_published_again(): void
     {
         $event = Event::factory()->create(['status_event' => 'dibatalkan', 'alasan_perubahan' => 'Cuaca buruk.']);
