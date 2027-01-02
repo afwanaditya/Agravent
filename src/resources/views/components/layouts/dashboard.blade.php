@@ -34,7 +34,7 @@
             </nav>
 
             <div class="mt-4 space-y-1 border-t border-teal-800 pt-4">
-                <x-sidebar-link route="password.edit">Ubah Password</x-sidebar-link>
+                <x-sidebar-link route="password.edit">Ubah Kata Sandi</x-sidebar-link>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="w-full rounded-md px-3 py-2 text-left text-sm hover:bg-teal-900">Keluar</button>

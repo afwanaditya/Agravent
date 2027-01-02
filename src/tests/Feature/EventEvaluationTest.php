@@ -51,7 +51,7 @@ class EventEvaluationTest extends AuthTestCase
         $this->save($this->owner)->assertForbidden();
 
         $this->switchTo($this->staff)->get(route('validasi.index'))->assertOk()->assertSee($this->event->nama_event)->assertSee('Belum Tersedia');
-        $this->get(route('evaluasi.show', $this->event))->assertOk()->assertSee('Belum Tersedia')->assertSee('0 orang')->assertSee('Kembalikan untuk Revisi');
+        $this->get(route('evaluasi.show', $this->event))->assertOk()->assertSee('Belum Tersedia')->assertSee('0 orang')->assertSee('Kembalikan untuk revisi');
         $this->decide(['status_validasi' => 'revisi'])->assertSessionHasErrors('catatan_validasi');
         $this->decide(['status_validasi' => 'revisi', 'catatan_validasi' => 'Lengkapi responden.'])->assertRedirect(route('validasi.index'));
 

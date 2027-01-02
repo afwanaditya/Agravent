@@ -30,6 +30,6 @@ class PasswordController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('password.edit')->with('status', 'Password berhasil diubah.');
+        return redirect()->route('password.edit')->with('status', 'Kata sandi berhasil diubah.');
     }
 }

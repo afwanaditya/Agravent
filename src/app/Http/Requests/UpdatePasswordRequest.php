@@ -29,12 +29,12 @@ class UpdatePasswordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'password_lama.required' => 'Password lama wajib diisi.',
-            'password_lama.current_password' => 'Password lama tidak sesuai.',
-            'password.required' => 'Password baru wajib diisi.',
-            'password.min' => 'Password baru minimal :min karakter.',
-            'password.different' => 'Password baru harus berbeda dari password lama.',
-            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'password_lama.required' => 'Kata sandi lama wajib diisi.',
+            'password_lama.current_password' => 'Kata sandi lama tidak sesuai.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal :min karakter.',
+            'password.different' => 'Kata sandi baru harus berbeda dari kata sandi lama.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ];
     }
 }

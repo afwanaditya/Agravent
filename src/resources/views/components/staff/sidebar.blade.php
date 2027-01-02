@@ -66,7 +66,7 @@
                     $itemClasses,
                     'bg-accent font-bold text-ink' => $isActive('password.edit'),
                     'hover:bg-white/10 hover:text-white' => ! $isActive('password.edit'),
-                ])>Ubah Password</a>
+                ])>Ubah Kata Sandi</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="{{ $itemClasses }} cursor-pointer hover:bg-white/10 hover:text-white">Keluar</button>

@@ -26,8 +26,8 @@ class StoreUserRequest extends UserRequest
         return [
             ...parent::messages(),
             'status_aktif.boolean' => 'Status akun tidak valid.',
-            'password.min' => 'Password minimal :min karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.min' => 'Kata sandi minimal :min karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ];
     }
 }

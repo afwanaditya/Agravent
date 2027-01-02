@@ -43,7 +43,7 @@
     $hasCalendarEvents = collect($weeks)->contains(fn (array $week): bool => $week['bars'] !== []);
 @endphp
 
-<x-layouts.portal title="Kalender Event {{ $monthLabel }}" :version="2">
+<x-layouts.portal title="Kalender Event {{ $monthLabel }}">
     <div class="overflow-hidden">
         <div class="{{ $container }} grid items-center gap-x-10 gap-y-14 pt-8 pb-16 sm:pt-12 sm:pb-24 lg:grid-cols-[1.15fr_1fr]">
             <div class="min-w-0">
@@ -92,8 +92,7 @@
         </div>
     @endif
 
-    {{-- id ini dipakai tautan "Akan datang" di halaman yang masih memakai desain lama. --}}
-    <section id="akan-datang" aria-labelledby="judul-bulan" class="scroll-mt-6 overflow-hidden pt-20 sm:pt-28">
+    <section aria-labelledby="judul-bulan" class="scroll-mt-6 overflow-hidden pt-20 sm:pt-28">
         <div class="{{ $container }} flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <x-title id="judul-bulan" as="h2" variant="public" :text="$isCurrentMonth ? 'Bulan *ini*' : $monthName.' *'.$month->year.'*'" :size="$sectionTitle" />
             @if ($events->isNotEmpty())

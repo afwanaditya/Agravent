@@ -9,7 +9,7 @@
         </dl>
 
         @if ($changes === [])
-            <p class="mt-8 text-stone-700">{{ in_array($log->aksi, ['reset_password', 'ubah_password'], true) ? 'Password diganti. Isinya tidak pernah dicatat di log.' : 'Log ini tidak memuat rincian data.' }}</p>
+            <p class="mt-8 text-stone-700">{{ in_array($log->aksi, ['reset_password', 'ubah_password'], true) ? 'Kata sandi diganti. Isinya tidak pernah dicatat di log.' : 'Log ini tidak memuat rincian data.' }}</p>
         @else
             <div class="mt-6 overflow-x-auto rounded-md border border-stone-200 bg-white">
                 <table class="w-full min-w-2xl table-fixed text-left text-sm">

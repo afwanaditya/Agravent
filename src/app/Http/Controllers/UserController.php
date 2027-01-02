@@ -128,7 +128,7 @@ class UserController extends Controller
     {
         if ($user->is($request->user())) {
             return redirect()->route('password.edit')
-                ->with('error', 'Gunakan halaman ini untuk mengubah password akun Anda sendiri.');
+                ->with('error', 'Gunakan halaman ini untuk mengubah kata sandi akun Anda sendiri.');
         }
 
         DB::transaction(function () use ($request, $user): void {
@@ -136,7 +136,7 @@ class UserController extends Controller
             AuditLog::record('reset_password', $user);
         });
 
-        return redirect()->route('admin.akun.index')->with('status', "Password akun {$user->nama_lengkap} berhasil direset.");
+        return redirect()->route('admin.akun.index')->with('status', "Kata sandi akun {$user->nama_lengkap} berhasil direset.");
     }
 
     private function changeStatus(User $user, bool $isActive): void

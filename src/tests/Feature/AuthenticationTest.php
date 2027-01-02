@@ -37,7 +37,7 @@ class AuthenticationTest extends AuthTestCase
 
         foreach ($failedCredentials as $credentials) {
             $this->post('/login', $credentials)
-                ->assertSessionHasErrors(['email' => 'Email atau password salah.']);
+                ->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
             $this->assertGuest();
         }
 

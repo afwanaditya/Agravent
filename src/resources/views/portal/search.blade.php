@@ -9,7 +9,7 @@
     [$pastEvents, $upcomingEvents] = $events->getCollection()->partition(fn ($event): bool => $event->isCompleted());
 @endphp
 
-<x-layouts.portal :title="$showsCalendar ? 'Kalender Lengkap '.$monthName.' '.$month->year : 'Cari Event'" :version="2">
+<x-layouts.portal :title="$showsCalendar ? 'Kalender Lengkap '.$monthName.' '.$month->year : 'Cari Event'">
     <div class="{{ $container }} pt-8 sm:pt-12">
         <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-8">
             <x-title variant="public" :text="$showsCalendar ? [$monthName, '*'.$month->year.'*'] : ['Semua', '*event*']" size="text-[clamp(64px,11vw,150px)] leading-[0.86] tracking-[-0.055em]" />

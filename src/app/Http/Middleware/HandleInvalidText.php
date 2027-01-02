@@ -30,7 +30,7 @@ class HandleInvalidText
 
         foreach (Arr::dot($request->request->all()) as $field => $value) {
             if (is_string($value) && (! mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0"))) {
-                $label = str_replace(['_', '.'], ' ', Str::ucfirst(mb_scrub((string) $field)));
+                $label = str_replace(['_', '.', 'Password', 'password'], [' ', ' ', 'Kata sandi', 'kata sandi'], Str::ucfirst(mb_scrub((string) $field)));
                 $errors[$field] = "{$label} berisi karakter yang tidak valid.";
             }
         }

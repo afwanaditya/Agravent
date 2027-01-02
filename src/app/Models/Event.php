@@ -30,7 +30,7 @@ class Event extends Model
 
     public const STATUS_LABELS = [
         self::STATUS_DRAFT => 'Draf',
-        self::STATUS_REVISION => 'Revisi',
+        self::STATUS_REVISION => 'Perlu revisi',
         self::STATUS_PUBLISHED => 'Terpublikasi',
         self::STATUS_CANCELLED => 'Dibatalkan',
         self::STATUS_ARCHIVED => 'Diarsipkan',

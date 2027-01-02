@@ -160,9 +160,9 @@ class UserManagementTest extends AuthTestCase
             'peran kosong' => [['id_role' => ''], 'id_role', 'Peran wajib dipilih.'],
             'peran tidak ada' => [['id_role' => '999'], 'id_role', 'Peran yang dipilih tidak valid.'],
             'telepon berisi huruf' => [['no_telepon' => '0812abc'], 'no_telepon', 'No. telepon hanya boleh berisi angka, spasi, dan tanda + - ( ).'],
-            'password kosong' => [['password' => ''], 'password', 'Password wajib diisi.'],
-            'password pendek' => [['password' => 'pendek', 'password_confirmation' => 'pendek'], 'password', 'Password minimal 8 karakter.'],
-            'konfirmasi berbeda' => [['password_confirmation' => 'lain-sekali'], 'password', 'Konfirmasi password tidak cocok.'],
+            'password kosong' => [['password' => ''], 'password', 'Kata sandi wajib diisi.'],
+            'password pendek' => [['password' => 'pendek', 'password_confirmation' => 'pendek'], 'password', 'Kata sandi minimal 8 karakter.'],
+            'konfirmasi berbeda' => [['password_confirmation' => 'lain-sekali'], 'password', 'Konfirmasi kata sandi tidak cocok.'],
         ];
     }
 

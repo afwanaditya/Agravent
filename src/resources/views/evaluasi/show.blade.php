@@ -48,7 +48,7 @@
                     @enderror
                     <div class="flex flex-wrap gap-3">
                         <x-primary-button name="status_validasi" value="tervalidasi" data-confirm="Validasi data ini? Setelah tervalidasi, data tidak dapat diedit lagi.">Validasi</x-primary-button>
-                        <button type="submit" name="status_validasi" value="revisi" class="rounded-md border border-stone-300 bg-white px-4 py-2 font-medium hover:bg-stone-100">Kembalikan untuk Revisi</button>
+                        <button type="submit" name="status_validasi" value="revisi" class="rounded-md border border-stone-300 bg-white px-4 py-2 font-medium hover:bg-stone-100">Kembalikan untuk revisi</button>
                     </div>
                 </form>
             </section>

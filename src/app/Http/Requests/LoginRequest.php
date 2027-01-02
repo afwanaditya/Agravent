@@ -47,7 +47,7 @@ class LoginRequest extends FormRequest
         return [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
-            'password.required' => 'Password wajib diisi.',
+            'password.required' => 'Kata sandi wajib diisi.',
         ];
     }
 
@@ -76,7 +76,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($throttleKey);
 
             throw ValidationException::withMessages([
-                'email' => 'Email atau password salah.',
+                'email' => 'Email atau kata sandi salah.',
             ]);
         }
 

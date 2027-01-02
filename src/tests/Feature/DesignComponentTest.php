@@ -37,10 +37,7 @@ class DesignComponentTest extends TestCase
     {
         foreach ([Event::class, EventEvaluation::class, EventPromotion::class, Organizer::class, PermitApplication::class, PermitDocument::class] as $model) {
             foreach ($model::STATUS_LABELS as $status => $label) {
-                // Event memakai "Revisi" dan evaluasi "Perlu revisi" untuk nilai yang sama.
-                $expected = $model === Event::class && $status === Event::STATUS_REVISION ? 'Perlu revisi' : $label;
-
-                $this->blade('<x-badge :status="$status" />', ['status' => $status])->assertSee(">{$expected}<", false);
+                $this->blade('<x-badge :status="$status" />', ['status' => $status])->assertSee(">{$label}<", false);
             }
         }
     }

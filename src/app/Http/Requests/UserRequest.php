@@ -69,6 +69,7 @@ class UserRequest extends FormRequest
             'nama_lengkap' => 'nama lengkap',
             'no_telepon' => 'no. telepon',
             'status_aktif' => 'status akun',
+            'password' => 'kata sandi',
         ];
     }
 }

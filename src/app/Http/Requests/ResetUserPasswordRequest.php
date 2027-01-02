@@ -28,10 +28,10 @@ class ResetUserPasswordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'password.required' => 'Password baru wajib diisi.',
-            'password.string' => 'Password baru harus berupa teks.',
-            'password.min' => 'Password baru minimal :min karakter.',
-            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.string' => 'Kata sandi baru harus berupa teks.',
+            'password.min' => 'Kata sandi baru minimal :min karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ];
     }
 }

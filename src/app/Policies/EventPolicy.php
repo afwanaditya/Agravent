@@ -28,7 +28,7 @@ class EventPolicy
         }
 
         if (! $event->isEditableByOrganizer()) {
-            return Response::deny('Hanya event berstatus draf atau revisi yang dapat diedit.');
+            return Response::deny('Hanya event berstatus Draf atau Perlu revisi yang dapat diedit.');
         }
 
         $permit = $event->lockingPermit();
@@ -87,7 +87,7 @@ class EventPolicy
         }
 
         if (! $isStaff && $event->status_event !== Event::STATUS_PUBLISHED) {
-            return Response::deny('Evaluasi hanya dapat diisi untuk event berstatus terpublikasi.');
+            return Response::deny('Evaluasi hanya dapat diisi untuk event berstatus Terpublikasi.');
         }
 
         $evaluation = $event->evaluation;

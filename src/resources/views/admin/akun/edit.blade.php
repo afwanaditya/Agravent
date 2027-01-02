@@ -13,15 +13,15 @@
 
         @unless ($isOwnAccount)
             <section aria-labelledby="reset-password" class="mt-10 border-t border-stone-200 pt-8">
-                <h2 id="reset-password" class="font-semibold">Reset password</h2>
-                <p class="mt-1 text-sm text-stone-600">Pemilik akun akan keluar dari semua perangkat dan harus masuk dengan password baru.</p>
+                <h2 id="reset-password" class="font-semibold">Reset kata sandi</h2>
+                <p class="mt-1 text-sm text-stone-600">Pemilik akun akan keluar dari semua perangkat dan harus masuk dengan kata sandi baru.</p>
 
                 <form method="POST" action="{{ route('admin.akun.reset-password', $user) }}" class="mt-5 space-y-5">
                     @csrf
                     @method('PUT')
-                    <x-form-input name="password" label="Password baru (minimal 8 karakter)" type="password" minlength="8" autocomplete="new-password" />
-                    <x-form-input name="password_confirmation" label="Ulangi password baru" type="password" minlength="8" autocomplete="new-password" />
-                    <x-primary-button>Reset password</x-primary-button>
+                    <x-form-input name="password" label="Kata sandi baru (minimal 8 karakter)" type="password" minlength="8" autocomplete="new-password" />
+                    <x-form-input name="password_confirmation" label="Ulangi kata sandi baru" type="password" minlength="8" autocomplete="new-password" />
+                    <x-primary-button>Reset kata sandi</x-primary-button>
                 </form>
             </section>
         @endunless

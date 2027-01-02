@@ -40,7 +40,7 @@ class AccountTest extends AuthTestCase
         $attempts = [[$active->email, 'salah'], ['tidak-terdaftar@contoh.test', 'password'], [$inactive->email, 'password']];
 
         foreach ($attempts as [$email, $password]) {
-            $this->post('/login', ['email' => $email, 'password' => $password])->assertSessionHasErrors(['email' => 'Email atau password salah.']);
+            $this->post('/login', ['email' => $email, 'password' => $password])->assertSessionHasErrors(['email' => 'Email atau kata sandi salah.']);
             $this->assertGuest();
         }
     }

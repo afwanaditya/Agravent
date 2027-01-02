@@ -104,11 +104,18 @@ class OperationsTest extends AuthTestCase
         $public = $this->guide('Panduan umum', null);
         $private = $this->guide('Panduan staf', Role::where('nama_role', 'staf_dinas')->value('id_role'));
 
-        $this->get('/panduan')->assertOk()->assertSee('Panduan umum')->assertDontSee('Panduan staf');
+        $this->get('/panduan')->assertOk()->assertSee(['Panduan umum', 'Untuk masyarakat umum', 'PDF', 'Buka', 'Unduh'])->assertDontSee('Panduan staf');
         $this->get("/panduan/{$public->id_panduan}")->assertOk();
         $this->get("/panduan/{$public->id_panduan}/berkas")->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->get("/panduan/{$private->id_panduan}")->assertForbidden();
         $this->get("/panduan/{$private->id_panduan}/berkas")->assertForbidden();
+    }
+
+    #[Group('KF-22')]
+    #[TestDox('Daftar panduan publik yang kosong menampilkan keterangan')]
+    public function test_kf22_empty_public_guide_list_shows_a_message(): void
+    {
+        $this->get('/panduan')->assertOk()->assertSee('Belum ada panduan yang tersedia');
     }
 
     private function guide(string $title, ?int $roleId): UserGuide

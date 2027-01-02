@@ -16,7 +16,7 @@
     $titleWidth = round(min(370 / max(1, mb_strlen($heading)), 140 / max(1, $longestWord)), 2);
 @endphp
 
-<x-layouts.portal :title="$heading" :version="2">
+<x-layouts.portal :title="$heading">
     @if ($isCancelled || $isChanged)
         <div @class(['border-y-2 border-ink', 'bg-danger-soft text-danger-text' => $isCancelled, 'bg-warning-soft text-ink' => $isChanged])>
             <p class="{{ $container }} py-4">

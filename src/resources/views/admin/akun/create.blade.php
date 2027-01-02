@@ -3,8 +3,8 @@
         @csrf
         @include('admin.akun.fields', ['user' => null])
 
-        <x-form-input name="password" label="Password awal (minimal 8 karakter)" type="password" minlength="8" autocomplete="new-password" />
-        <x-form-input name="password_confirmation" label="Ulangi password awal" type="password" minlength="8" autocomplete="new-password" />
+        <x-form-input name="password" label="Kata sandi awal (minimal 8 karakter)" type="password" minlength="8" autocomplete="new-password" />
+        <x-form-input name="password_confirmation" label="Ulangi kata sandi awal" type="password" minlength="8" autocomplete="new-password" />
 
         <div>
             <input type="hidden" name="status_aktif" value="0">
