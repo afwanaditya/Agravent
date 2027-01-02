@@ -112,9 +112,40 @@ services:
         condition: service_healthy
     restart: "no"
 
+  nagios:
+    image: jasonrivers/nagios:latest
+    hostname: nagios
+    entrypoint: ["/bin/bash", "/konfigurasi/mulai.sh"]
+    environment:
+      NAGIOSADMIN_USER: ${NAGIOS_ADMIN_USER:?isi di .env.sjk}
+      NAGIOSADMIN_PASS: ${NAGIOS_ADMIN_PASSWORD:?isi di .env.sjk}
+      NAGIOS_TIMEZONE: Asia/Jakarta
+    ports:
+      - "8080:80"
+    volumes:
+      - ./docker/sjk/nagios:/konfigurasi:ro
+      - sjk-nagios-data:/opt/nagios/var
+      - sjk-nagios-grafik:/opt/nagiosgraph/var
+    # Diisi ulang dari image dan folder konfigurasi setiap kali container mulai.
+    tmpfs:
+      - /opt/nagios/etc
+      - /opt/nagiosgraph/etc
+      - /opt/Custom-Nagios-Plugins
+      - /var/log/apache2
+    networks: [sjk]
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -x nagios >/dev/null && curl -s -o /dev/null http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
 networks:
   sjk:
 
 volumes:
   sjk-db-data:
   sjk-storage-data:
+  sjk-nagios-data:
+  sjk-nagios-grafik:
