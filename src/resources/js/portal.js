@@ -42,9 +42,37 @@ const animateOpening = () => {
     });
 };
 
+const isBelowFold = (element) => element.getBoundingClientRect().top > window.innerHeight;
+
+/**
+ * Judul naik per baris dan elemen "naik" muncul dari bawah. Yang belum terlihat
+ * menunggu sampai digulir; yang sudah terlihat hanya dianimasikan saat pembukaan.
+ */
+const animateEntrances = (isOpening) => {
+    [
+        ['judul', { opacity: 1, yPercent: 125 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.09, clearProps: 'opacity,transform' }],
+        ['naik', { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.08, clearProps: 'opacity,transform' }],
+    ].forEach(([name, from, to]) => {
+        const elements = select(name);
+        const waiting = elements.filter(isBelowFold);
+        const visible = elements.filter((element) => !waiting.includes(element));
+
+        if (isOpening && visible.length > 0) {
+            gsap.fromTo(visible, from, to);
+        }
+
+        if (waiting.length > 0) {
+            gsap.set(waiting, from);
+            ScrollTrigger.batch(waiting, { start: 'top 94%', once: true, onEnter: (batch) => gsap.to(batch, to) });
+        }
+    });
+};
+
 gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     // Tanda ini hilang jika skrip terlambat dimuat; halaman sudah terlihat dan tidak dianimasikan ulang.
     const initialState = document.getElementById('keadaan-awal-animasi');
+
+    animateEntrances(Boolean(initialState));
 
     if (initialState) {
         animateOpening();
@@ -66,7 +94,7 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     }
 
     // Baris yang sudah terlihat saat halaman dibuka dibiarkan agar tidak berkedip.
-    const rows = select('baris').filter((row) => row.getBoundingClientRect().top > window.innerHeight);
+    const rows = select('baris').filter(isBelowFold);
 
     if (rows.length > 0) {
         gsap.set(rows, { opacity: 0, y: 24 });

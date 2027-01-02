@@ -45,6 +45,11 @@ Route::controller(GuideReaderController::class)->where(['panduan' => '[0-9]{1,9}
     });
 });
 
+// Contoh komponen desain versi 2, hanya untuk pengecekan di komputer pengembang.
+if (app()->environment('local')) {
+    Route::view('/_komponen', 'komponen')->name('komponen');
+}
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);

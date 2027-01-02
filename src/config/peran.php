@@ -7,6 +7,7 @@
 |
 | Kunci array adalah roles.nama_role. Menu dengan 'route' => null tampil
 | nonaktif di sidebar; isi dengan nama route setelah modulnya dibuat.
+| 'grup' adalah label kelompok menu di x-staff.sidebar.
 |
 */
 
@@ -16,11 +17,11 @@ return [
         'label' => 'Admin',
         'dashboard' => 'admin.dashboard',
         'menu' => [
-            ['label' => 'Kelola Akun', 'route' => 'admin.akun.index'],
-            ['label' => 'Log Audit', 'route' => 'admin.log.index'],
-            ['label' => 'Kelola Panduan', 'route' => 'admin.panduan.index'],
-            ['label' => 'Backup & Restore', 'route' => 'admin.backup.index'],
-            ['label' => 'Panduan', 'route' => 'panduan.index'],
+            ['label' => 'Kelola Akun', 'route' => 'admin.akun.index', 'grup' => 'Sistem'],
+            ['label' => 'Log Audit', 'route' => 'admin.log.index', 'grup' => 'Sistem'],
+            ['label' => 'Kelola Panduan', 'route' => 'admin.panduan.index', 'grup' => 'Sistem'],
+            ['label' => 'Backup & Restore', 'route' => 'admin.backup.index', 'grup' => 'Sistem'],
+            ['label' => 'Panduan', 'route' => 'panduan.index', 'grup' => 'Bantuan'],
         ],
     ],
 
@@ -28,10 +29,10 @@ return [
         'label' => 'Kepala Dinas',
         'dashboard' => 'kepala_dinas.dashboard',
         'menu' => [
-            ['label' => 'Kalender Event', 'route' => 'kalender.index'],
-            ['label' => 'Persetujuan Izin', 'route' => 'persetujuan.index'],
-            ['label' => 'Laporan Dampak', 'route' => 'laporan.index'],
-            ['label' => 'Panduan', 'route' => 'panduan.index'],
+            ['label' => 'Kalender Event', 'route' => 'kalender.index', 'grup' => 'Event'],
+            ['label' => 'Persetujuan Izin', 'route' => 'persetujuan.index', 'grup' => 'Perizinan'],
+            ['label' => 'Laporan Dampak', 'route' => 'laporan.index', 'grup' => 'Evaluasi & laporan'],
+            ['label' => 'Panduan', 'route' => 'panduan.index', 'grup' => 'Bantuan'],
         ],
     ],
 
@@ -39,17 +40,17 @@ return [
         'label' => 'Staf Dinas',
         'dashboard' => 'staf_dinas.dashboard',
         'menu' => [
-            ['label' => 'Kategori Event', 'route' => 'staf_dinas.kategori.index'],
-            ['label' => 'Lokasi', 'route' => 'staf_dinas.lokasi.index'],
-            ['label' => 'Penyelenggara', 'route' => 'staf_dinas.penyelenggara.index'],
-            ['label' => 'Kelola Event', 'route' => 'event.index'],
-            ['label' => 'Kalender Event', 'route' => 'kalender.index'],
-            ['label' => 'Verifikasi Izin', 'route' => 'verifikasi.index'],
-            ['label' => 'Promosi Event', 'route' => 'promosi.index'],
-            ['label' => 'Evaluasi Event', 'route' => 'evaluasi.index'],
-            ['label' => 'Validasi Evaluasi', 'route' => 'validasi.index'],
-            ['label' => 'Laporan Dampak', 'route' => 'laporan.index'],
-            ['label' => 'Panduan', 'route' => 'panduan.index'],
+            ['label' => 'Kategori Event', 'route' => 'staf_dinas.kategori.index', 'grup' => 'Data master'],
+            ['label' => 'Lokasi', 'route' => 'staf_dinas.lokasi.index', 'grup' => 'Data master'],
+            ['label' => 'Penyelenggara', 'route' => 'staf_dinas.penyelenggara.index', 'grup' => 'Data master'],
+            ['label' => 'Kelola Event', 'route' => 'event.index', 'grup' => 'Event'],
+            ['label' => 'Kalender Event', 'route' => 'kalender.index', 'grup' => 'Event'],
+            ['label' => 'Verifikasi Izin', 'route' => 'verifikasi.index', 'grup' => 'Perizinan'],
+            ['label' => 'Promosi Event', 'route' => 'promosi.index', 'grup' => 'Event'],
+            ['label' => 'Evaluasi Event', 'route' => 'evaluasi.index', 'grup' => 'Evaluasi & laporan'],
+            ['label' => 'Validasi Evaluasi', 'route' => 'validasi.index', 'grup' => 'Evaluasi & laporan'],
+            ['label' => 'Laporan Dampak', 'route' => 'laporan.index', 'grup' => 'Evaluasi & laporan'],
+            ['label' => 'Panduan', 'route' => 'panduan.index', 'grup' => 'Bantuan'],
         ],
     ],
 
@@ -57,10 +58,10 @@ return [
         'label' => 'Penyelenggara',
         'dashboard' => 'penyelenggara.dashboard',
         'menu' => [
-            ['label' => 'Event Saya', 'route' => 'event.index'],
-            ['label' => 'Pengajuan Izin', 'route' => 'izin.index'],
-            ['label' => 'Evaluasi Event', 'route' => 'evaluasi.index'],
-            ['label' => 'Panduan', 'route' => 'panduan.index'],
+            ['label' => 'Event Saya', 'route' => 'event.index', 'grup' => 'Event'],
+            ['label' => 'Pengajuan Izin', 'route' => 'izin.index', 'grup' => 'Perizinan'],
+            ['label' => 'Evaluasi Event', 'route' => 'evaluasi.index', 'grup' => 'Evaluasi & laporan'],
+            ['label' => 'Panduan', 'route' => 'panduan.index', 'grup' => 'Bantuan'],
         ],
     ],
 
@@ -68,8 +69,8 @@ return [
         'label' => 'Masyarakat',
         'dashboard' => 'masyarakat.dashboard',
         'menu' => [
-            ['label' => 'Jelajahi Event', 'route' => 'beranda'],
-            ['label' => 'Panduan', 'route' => 'panduan.index'],
+            ['label' => 'Jelajahi Event', 'route' => 'beranda', 'grup' => 'Event'],
+            ['label' => 'Panduan', 'route' => 'panduan.index', 'grup' => 'Bantuan'],
         ],
     ],
 
