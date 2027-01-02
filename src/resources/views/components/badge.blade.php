@@ -1,5 +1,5 @@
 {{--
-    "status" memakai nilai dari database, ditambah "jadwal_berubah" (lihat Event::hasChangedSchedule()).
+    "status" memakai nilai dari database, ditambah "jadwal_berubah" (lihat Event::displayStatus()).
     Teks bawaan dapat diganti lewat slot.
 --}}
 @props(['status'])
@@ -24,7 +24,7 @@
         'dibatalkan' => ['Dibatalkan', 'bg-danger-soft text-danger-text'],
         'ditolak' => ['Ditolak', 'bg-danger-soft text-danger-text'],
         'draft', 'draf' => ['Draf', 'bg-line text-body'],
-        'diarsipkan' => ['Diarsipkan', 'bg-line text-body'],
+        'diarsipkan' => ['Diarsipkan', 'bg-line text-day-empty'],
         'nonaktif' => ['Nonaktif', 'bg-line text-body'],
         default => [Str::headline($status), 'bg-line text-body'],
     };

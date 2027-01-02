@@ -1,1 +1,1 @@
-<span class="rounded border border-amber-500 bg-amber-100 px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-amber-950">Bentrok</span>
+<span class="text-[13px] font-semibold whitespace-nowrap text-danger">Bentrok jadwal</span>

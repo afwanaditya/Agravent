@@ -42,6 +42,43 @@
     --color-danger-text: #7a2e1d;
 }
 
+/* Form halaman staf versi 2: pasang di elemen yang membungkus x-form-input dan sejenisnya. */
+@utility form-v2 {
+    & label {
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+
+    & label:has(+ :required)::after {
+        content: ' *';
+        color: var(--color-danger);
+    }
+
+    & :is(input:not([type='hidden']), select, textarea) {
+        min-height: 50px;
+        border: 2px solid var(--color-ink);
+        border-radius: 14px;
+        padding: 10px 14px;
+        background-color: #fff;
+        box-shadow: none;
+    }
+
+    & :is(input, select, textarea):focus {
+        outline: 3px solid var(--color-accent);
+        outline-offset: 1px;
+    }
+
+    & :is(input:not([type='hidden']), select, textarea)[aria-invalid='true'] {
+        border-color: var(--color-danger);
+    }
+
+    & [id$='-error'] {
+        color: var(--color-danger);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+}
+
 @layer base {
     :focus-visible {
         outline: 3px solid var(--color-accent);

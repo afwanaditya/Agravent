@@ -6,10 +6,10 @@
             <tr>
                 <td class="min-w-48 font-medium"><a href="{{ route('event.show', $event) }}" class="text-teal-800 hover:underline">{{ $event->nama_event }}</a></td>
                 <td class="whitespace-nowrap">{{ $event->dateRangeLabel() }}</td>
-                <td><x-status-badge :active="$event->status_event === \App\Models\Event::STATUS_PUBLISHED">{{ \App\Models\Event::STATUS_LABELS[$event->status_event] }}</x-status-badge></td>
+                <td><x-badge :status="$event->displayStatus()" /></td>
                 <td>
                     @if ($event->promotion)
-                        <x-status-badge :active="$event->promotion->isLive()">{{ \App\Models\EventPromotion::STATUS_LABELS[$event->promotion->status_publikasi] }}</x-status-badge>
+                        <x-badge :status="$event->promotion->status_publikasi" />
                     @else
                         <span class="text-stone-600">Belum dibuat</span>
                     @endif

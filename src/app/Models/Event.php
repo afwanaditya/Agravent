@@ -122,6 +122,20 @@ class Event extends Model
     }
 
     /**
+     * Status untuk x-badge: status event, atau "jadwal_berubah" bila jadwal
+     * event terpublikasi pernah diubah.
+     */
+    public function displayStatus(): string
+    {
+        return $this->hasChangedSchedule() ? 'jadwal_berubah' : $this->status_event;
+    }
+
+    public function latestPermit(): ?PermitApplication
+    {
+        return $this->permitApplications->sortByDesc('id_izin')->first();
+    }
+
+    /**
      * Rentang tanggal ringkas, misalnya "10–14 Juli 2027".
      */
     public function dateRangeLabel(): string
@@ -184,7 +198,7 @@ class Event extends Model
             return [];
         }
 
-        $latestPermit = $this->permitApplications->sortByDesc('id_izin')->first();
+        $latestPermit = $this->latestPermit();
         $currentState = $latestPermit === null
             ? 'Penyelenggara belum mengajukan izin untuk event ini.'
             : "Status izin {$latestPermit->nomor_pengajuan} saat ini: ".PermitApplication::STATUS_LABELS[$latestPermit->status_izin].'.';
@@ -299,6 +313,35 @@ class Event extends Model
                     ->values(),
             ])
             ->filter(fn (Collection $conflicts): bool => $conflicts->isNotEmpty());
+    }
+
+    /**
+     * Pasangan bentrok dari event di $events, masing-masing satu kali, beserta
+     * tanggal irisannya. Diurutkan dari irisan paling awal.
+     *
+     * @param  SupportCollection<int, self>  $events
+     * @return SupportCollection<int, array{key: string, events: array<int, self>, location: Location, start: CarbonInterface, end: CarbonInterface}>
+     */
+    public static function conflictPairs(SupportCollection $events): SupportCollection
+    {
+        $eventsById = $events->keyBy('id_event');
+
+        return self::conflictsFor($events)
+            ->flatMap(fn (Collection $others, int $eventId): array => $others->map(function (self $other) use ($eventsById, $eventId): array {
+                $event = $eventsById[$eventId];
+                $pair = $event->id_event < $other->id_event ? [$event, $other] : [$other, $event];
+
+                return [
+                    'key' => "{$pair[0]->id_event}-{$pair[1]->id_event}",
+                    'events' => $pair,
+                    'location' => $event->location,
+                    'start' => $event->tanggal_mulai->max($other->tanggal_mulai),
+                    'end' => $event->tanggal_selesai->min($other->tanggal_selesai),
+                ];
+            })->all())
+            ->unique('key')
+            ->sortBy(fn (array $pair): string => $pair['start']->toDateString())
+            ->values();
     }
 
     /**

@@ -70,6 +70,7 @@ const statusFields = document.querySelectorAll('[data-visible-for-status]');
 
 if (statusFields.length > 0) {
     const statusSelect = document.getElementById('status_event');
+    const statusButton = document.querySelector('[data-confirm-dibatalkan]');
 
     const syncStatusFields = () => {
         statusFields.forEach((field) => {
@@ -77,6 +78,13 @@ if (statusFields.length > 0) {
             field.hidden = !isNeeded;
             field.querySelector('textarea').required = isNeeded;
         });
+
+        // Tombol berwarna merah selama punya data-confirm.
+        if (statusSelect.value === 'dibatalkan') {
+            statusButton.dataset.confirm = statusButton.dataset.confirmDibatalkan;
+        } else {
+            delete statusButton.dataset.confirm;
+        }
     };
 
     statusSelect.addEventListener('change', syncStatusFields);

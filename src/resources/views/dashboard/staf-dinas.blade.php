@@ -2,7 +2,7 @@
     $firstConflict = $conflicts->first();
     $stats = [
         ['Bentrok jadwal', $conflicts->count(), $firstConflict
-            ? $firstConflict['events'][0]->location->nama_lokasi.', '.$firstConflict['month']->locale('id')->translatedFormat('F Y')
+            ? $firstConflict['location']->nama_lokasi.', '.$firstConflict['month']->locale('id')->translatedFormat('F Y')
             : 'Tidak ada bentrok'],
         ['Evaluasi menunggu validasi', $evaluationCount, 'Dari event yang sudah selesai'],
         ['Event terpublikasi', $publishedCount, 'Tampil di portal publik'],
@@ -69,7 +69,7 @@
                 @foreach ($conflicts as $conflict)
                     @php([$first, $second] = $conflict['events'])
                     <article class="fade-up rounded-[20px] bg-danger-soft p-[22px]" style="animation-delay: {{ 300 + min($loop->index, 5) * 60 }}ms">
-                        <h3 class="font-bold text-danger-text">Bentrok di {{ $first->location->nama_lokasi }}</h3>
+                        <h3 class="font-bold text-danger-text">Bentrok di {{ $conflict['location']->nama_lokasi }}</h3>
                         <p class="mt-1 text-[15px] wrap-anywhere">{{ $first->nama_event }} dan {{ $second->nama_event }}, {{ \App\Models\Event::shortDateRange($conflict['start'], $conflict['end']) }}.</p>
                         <a href="{{ route('kalender.index', ['bulan' => $conflict['month']->format('Y-m'), 'lokasi' => $first->id_lokasi]) }}" class="{{ $linkClasses }} -mb-2.5 text-danger-text hover:text-ink">Buka di kalender</a>
                     </article>

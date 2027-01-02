@@ -6,6 +6,7 @@ use App\Models\Event;
 use App\Models\EventCategory;
 use App\Models\Location;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Database\Eloquent\Collection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\AuthTestCase;
@@ -28,8 +29,8 @@ class CalendarTest extends AuthTestCase
             $this->switchTo($this->createUser($role));
 
             $this->get('/kalender?bulan=2027-07')->assertOk()->assertSee('Juli 2027')
-                ->assertSee(['Pasar Kuliner Tempo Dulu', 'Gelar Karya Kampung Wisata', '<strong>Bentrok</strong>'], false);
-            $this->get('/kalender?bulan=2027-10')->assertSee('Karnaval Malam Budaya Jogja')->assertDontSee('<strong>Bentrok</strong>', false);
+                ->assertSee(['Pasar Kuliner Tempo Dulu', 'Gelar Karya Kampung Wisata', 'data-hari-bentrok'], false);
+            $this->get('/kalender?bulan=2027-10')->assertSee('Karnaval Malam Budaya Jogja')->assertDontSee('data-hari-bentrok', false);
             $this->get("/kelola-event/{$culinary->id_event}")
                 ->assertSee('Bentrok dengan 1 event lain')->assertSee('Gelar Karya Kampung Wisata');
         }
@@ -86,7 +87,8 @@ class CalendarTest extends AuthTestCase
 
         $this->actingAs($this->createUser('staf_dinas'))
             ->get("/kalender?bulan=2027-05&kategori={$event->id_kategori}")
-            ->assertSee('Event Tampil')->assertDontSee('Event Tersaring')->assertSee('<strong>Bentrok</strong>', false);
+            ->assertViewHas('events', fn (Collection $events): bool => $events->pluck('nama_event')->all() === ['Event Tampil'])
+            ->assertSee('data-hari-bentrok', false)->assertSee('Bentrok lokasi')->assertSee('Event Tersaring');
     }
 
     public function test_month_navigation_and_filters_work_in_both_views(): void

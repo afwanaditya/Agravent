@@ -4,6 +4,7 @@ namespace App\View\Composers;
 
 use App\Models\Event;
 use App\Models\EventEvaluation;
+use App\Models\Location;
 use App\Models\PermitApplication;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -59,7 +60,7 @@ class StaffDashboardComposer
     /**
      * Pasangan event yang bentrok dan belum lewat, diurutkan dari tanggal bentrok terdekat.
      *
-     * @return SupportCollection<int, array{events: array{Event, Event}, start: CarbonInterface, end: CarbonInterface, month: CarbonInterface}>
+     * @return SupportCollection<int, array{key: string, events: array<int, Event>, location: Location, start: CarbonInterface, end: CarbonInterface, month: CarbonInterface}>
      */
     private function conflicts(): SupportCollection
     {
@@ -70,24 +71,11 @@ class StaffDashboardComposer
             ->whereDate('tanggal_selesai', '>=', $today->toDateString())
             ->orderBy('tanggal_mulai')
             ->orderBy('id_event')
-            ->get()
-            ->keyBy('id_event');
+            ->get();
 
-        return Event::conflictsFor($events)
-            ->flatMap(fn (Collection $others, int $eventId): array => $others
-                ->filter(fn (Event $other): bool => $other->id_event > $eventId && $events->has($other->id_event))
-                ->map(function (Event $other) use ($events, $eventId, $today): array {
-                    $start = $events[$eventId]->tanggal_mulai->max($other->tanggal_mulai);
-
-                    return [
-                        'events' => [$events[$eventId], $other],
-                        'start' => $start,
-                        'end' => $events[$eventId]->tanggal_selesai->min($other->tanggal_selesai),
-                        'month' => $start->max($today),
-                    ];
-                })
-                ->all())
-            ->sortBy(fn (array $conflict): string => $conflict['start']->toDateString())
+        return Event::conflictPairs($events)
+            ->filter(fn (array $pair): bool => $pair['end']->gte($today))
+            ->map(fn (array $pair): array => [...$pair, 'month' => $pair['start']->max($today)])
             ->values();
     }
 }

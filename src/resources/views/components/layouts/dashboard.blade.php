@@ -1,5 +1,8 @@
-{{-- Kerangka semua halaman setelah login. "heading" mengganti judul yang tampil; kata di antara * ditulis serif miring. --}}
-@props(['title', 'heading' => null, 'scripts' => []])
+{{--
+    Kerangka semua halaman setelah login. "heading" mengganti judul yang tampil; kata di antara * ditulis
+    serif miring kecuali "emphasis" false. "kicker" mengganti tanggal di atas judul. Slot "actions" tampil di kanan judul.
+--}}
+@props(['title', 'heading' => null, 'emphasis' => true, 'kicker' => null, 'actions' => null, 'scripts' => []])
 
 @php
     $user = auth()->user();
@@ -17,9 +20,12 @@
         <header class="mb-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-5">
             <x-staff.menu-button />
             <div class="min-w-0 max-lg:order-last max-lg:basis-full lg:flex-1">
-                <p class="mb-2 text-[15px] text-body">{{ now('Asia/Jakarta')->locale('id')->translatedFormat('l, j F Y') }}</p>
-                <x-title :text="$heading ?? $title" class="wrap-break-word" />
+                <p class="mb-2 text-[15px] text-body">{{ $kicker ?? now('Asia/Jakarta')->locale('id')->translatedFormat('l, j F Y') }}</p>
+                <x-title :text="$heading ?? $title" :emphasis="$emphasis" class="wrap-anywhere" />
             </div>
+            @if ($actions)
+                <div class="flex flex-wrap items-center gap-2 max-lg:order-last max-lg:basis-full">{{ $actions }}</div>
+            @endif
             <div class="ml-auto flex items-center gap-3">
                 @if ($user->hasRole(...\App\Models\Notification::ROLES))
                     <x-notification-bell :count="$user->inboxNotifications()->unread()->count()" />

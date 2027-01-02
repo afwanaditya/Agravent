@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\View\Composers\CalendarComposer;
+use App\View\Composers\EventListComposer;
 use App\View\Composers\LoginComposer;
 use App\View\Composers\PortalHomeComposer;
 use App\View\Composers\StaffDashboardComposer;
@@ -25,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('portal.index', PortalHomeComposer::class);
         View::composer('auth.login', LoginComposer::class);
+        View::composer('event.index', EventListComposer::class);
+        View::composer('kalender.index', CalendarComposer::class);
         View::composer('dashboard.staf-dinas', StaffDashboardComposer::class);
     }
 }
