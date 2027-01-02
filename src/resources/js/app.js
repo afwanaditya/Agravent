@@ -1,9 +1,62 @@
-const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+const sidebar = document.querySelector('[data-drawer]');
+const drawerToggle = document.querySelector('[data-drawer-toggle]');
 
-sidebarToggle?.addEventListener('click', () => {
-    const isHidden = document.getElementById('sidebar-menu').classList.toggle('hidden');
-    sidebarToggle.setAttribute('aria-expanded', String(!isHidden));
-});
+if (sidebar && drawerToggle) {
+    const backdrop = document.querySelector('[data-drawer-backdrop]');
+    const content = document.querySelector('[data-drawer-content]');
+    const closeButton = sidebar.querySelector('[data-drawer-close]');
+
+    const setDrawer = (isOpen) => {
+        sidebar.dataset.drawer = isOpen ? 'terbuka' : 'tertutup';
+        drawerToggle.setAttribute('aria-expanded', String(isOpen));
+        backdrop.hidden = !isOpen;
+        document.documentElement.classList.toggle('overflow-hidden', isOpen);
+        content?.toggleAttribute('inert', isOpen);
+
+        if (isOpen) {
+            sidebar.setAttribute('role', 'dialog');
+            sidebar.setAttribute('aria-modal', 'true');
+            closeButton.focus();
+        } else {
+            sidebar.removeAttribute('role');
+            sidebar.removeAttribute('aria-modal');
+        }
+    };
+
+    const closeDrawer = () => {
+        setDrawer(false);
+        drawerToggle.focus();
+    };
+
+    drawerToggle.hidden = false;
+    drawerToggle.addEventListener('click', () => setDrawer(true));
+    closeButton.addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+
+    document.addEventListener('keydown', (event) => {
+        if (sidebar.dataset.drawer !== 'terbuka') {
+            return;
+        }
+
+        if (event.key === 'Escape') {
+            closeDrawer();
+        } else if (event.key === 'Tab') {
+            const items = [...sidebar.querySelectorAll('a[href], button')];
+            const edge = event.shiftKey ? items[0] : items.at(-1);
+
+            if (document.activeElement === edge || !sidebar.contains(document.activeElement)) {
+                event.preventDefault();
+                (event.shiftKey ? items.at(-1) : items[0]).focus();
+            }
+        }
+    });
+
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (query) => {
+        if (query.matches) {
+            setDrawer(false);
+        }
+    });
+}
 
 document.addEventListener('submit', (event) => {
     const message = event.submitter?.dataset.confirm ?? event.target.dataset.confirm;

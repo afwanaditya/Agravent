@@ -107,13 +107,14 @@
             <h2 class="{{ $heading }}">Sidebar staf</h2>
             <nav aria-label="Pilih peran" class="flex flex-wrap gap-3">
                 @foreach (config('peran') as $name => $item)
-                    <x-button :href="route('komponen', ['peran' => $name]).'#sidebar-menu'" :variant="$name === $role ? 'primary' : 'secondary'">{{ $item['label'] }}</x-button>
+                    <x-button :href="route('komponen', ['peran' => $name]).'#sidebar'" :variant="$name === $role ? 'primary' : 'secondary'">{{ $item['label'] }}</x-button>
                 @endforeach
             </nav>
         </div>
-        <div class="md:flex">
+        <div class="lg:flex">
             <x-staff.sidebar :role="$role" :active="config('peran')[$role]['menu'][0]['route']" :badges="['verifikasi.index' => 4, 'staf_dinas.kategori.index' => 2, 'persetujuan.index' => 120, 'izin.index' => 1]" />
-            <div class="min-w-0 flex-1 p-6 md:p-10">
+            <div class="min-w-0 flex-1 p-6 lg:p-10">
+                <x-staff.menu-button class="mb-6" />
                 <x-title as="h3" text="Kelola *event*" />
                 <x-card class="fade-up mt-8">Isi halaman staf: fade-up CSS tanpa GSAP.</x-card>
             </div>

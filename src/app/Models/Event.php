@@ -139,6 +139,28 @@ class Event extends Model
     }
 
     /**
+     * Rentang tanggal untuk tabel, misalnya "1 sampai 31 Agu 2027".
+     */
+    public function shortDateRangeLabel(): string
+    {
+        return self::shortDateRange($this->tanggal_mulai, $this->tanggal_selesai);
+    }
+
+    public static function shortDateRange(CarbonInterface $start, CarbonInterface $end): string
+    {
+        // Carbon menyingkat Agustus menjadi "Agt".
+        $format = fn (CarbonInterface $date, string $format): string => str_replace('Agt', 'Agu', $date->locale('id')->translatedFormat($format));
+        $endLabel = $format($end, 'j M Y');
+
+        return match (true) {
+            $start->isSameDay($end) => $endLabel,
+            $start->isSameMonth($end) => "{$start->day} sampai {$endLabel}",
+            $start->isSameYear($end) => "{$format($start, 'j M')} sampai {$endLabel}",
+            default => "{$format($start, 'j M Y')} sampai {$endLabel}",
+        };
+    }
+
+    /**
      * Event terlaksana jika tanggal selesainya sudah lewat menurut WIB.
      */
     public function isCompleted(): bool

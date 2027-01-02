@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class User extends Authenticatable
 {
@@ -77,6 +78,15 @@ class User extends Authenticatable
     public function hasRole(string ...$roles): bool
     {
         return in_array($this->role->nama_role, $roles, true);
+    }
+
+    /**
+     * Huruf depan dua kata pertama nama, misalnya "SB".
+     */
+    public function initials(): string
+    {
+        return Str::of($this->nama_lengkap)->squish()->explode(' ')->take(2)
+            ->map(fn (string $word): string => Str::upper(Str::substr($word, 0, 1)))->implode('');
     }
 
     public function dashboardRoute(): string

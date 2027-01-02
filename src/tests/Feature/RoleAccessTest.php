@@ -42,11 +42,11 @@ class RoleAccessTest extends AuthTestCase
     public static function roleProvider(): array
     {
         return [
-            'admin' => ['admin', 'Kelola Akun'],
-            'kepala dinas' => ['kepala_dinas', 'Persetujuan Izin'],
-            'staf dinas' => ['staf_dinas', 'Verifikasi Izin'],
-            'penyelenggara' => ['penyelenggara', 'Event Saya'],
-            'masyarakat' => ['masyarakat', 'Jelajahi Event'],
+            'admin' => ['admin', 'Kelola akun'],
+            'kepala dinas' => ['kepala_dinas', 'Persetujuan izin'],
+            'staf dinas' => ['staf_dinas', 'Verifikasi izin'],
+            'penyelenggara' => ['penyelenggara', 'Event saya'],
+            'masyarakat' => ['masyarakat', 'Jelajahi event'],
         ];
     }
 
