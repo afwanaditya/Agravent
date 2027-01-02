@@ -104,6 +104,9 @@
                             <x-photo :src="$related->livePromotion()?->posterUrl()" alt="" ratio="4/3" :tone="$loop->even ? 'primary-deep' : 'primary'" />
                             <h3 class="mt-4 text-[22px] leading-tight font-semibold tracking-[-0.03em] wrap-break-word">{{ $related->nama_event }}</h3>
                             <p class="mt-1.5 text-body">{{ $related->dateRangeLabel() }} · {{ $related->location->nama_lokasi }}</p>
+                            @if ($related->isCompleted())
+                                <x-badge status="draf" class="mt-3">Selesai</x-badge>
+                            @endif
                         </a>
                     </li>
                 @endforeach

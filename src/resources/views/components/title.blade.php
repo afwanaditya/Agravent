@@ -20,7 +20,7 @@
 
 <{{ $as }} {{ $attributes->class([
     $dark ? 'text-cream' : 'text-ink',
-    "flex flex-col font-bold [word-spacing:0.08em] uppercase {$size}" => $isPublic,
+    "flex flex-col pb-[0.12em] font-bold [word-spacing:0.08em] uppercase {$size}" => $isPublic,
     'fade-up text-[2.5rem] leading-none font-semibold tracking-[-0.045em] sm:text-5xl' => ! $isPublic,
 ]) }}>
     @foreach ($lines as $line)

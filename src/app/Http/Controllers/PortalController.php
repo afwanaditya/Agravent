@@ -69,23 +69,29 @@ class PortalController extends Controller
     }
 
     /**
-     * Event terbit lain: yang berlangsung di bulan yang sama lebih dulu, lalu
-     * yang sekategori. Di tiap kelompok, yang belum selesai didahulukan.
+     * Event terbit lain yang belum selesai: yang berlangsung di bulan yang sama
+     * lebih dulu, lalu yang sekategori. Event selesai, mulai dari yang terbaru,
+     * hanya mengisi tempat yang tersisa.
      *
      * @return Collection<int, Event>
      */
     private function relatedEvents(Event $event): Collection
     {
+        $today = CarbonImmutable::today('Asia/Jakarta')->toDateString();
+
         return Event::query()
             ->where('status_event', Event::STATUS_PUBLISHED)
             ->whereKeyNot($event->getKey())
             ->with(['location', 'promotion'])
+            ->orderByRaw('CASE WHEN tanggal_selesai >= ? THEN 0 ELSE 1 END', [$today])
             ->orderByRaw('CASE WHEN tanggal_mulai <= ? AND tanggal_selesai >= ? THEN 0 WHEN id_kategori = ? THEN 1 ELSE 2 END', [
                 $event->tanggal_mulai->toImmutable()->endOfMonth()->toDateString(),
                 $event->tanggal_mulai->toImmutable()->startOfMonth()->toDateString(),
                 $event->id_kategori,
             ])
-            ->upcomingFirst()
+            ->orderByRaw('CASE WHEN tanggal_selesai >= ? THEN tanggal_mulai END', [$today])
+            ->orderByDesc('tanggal_selesai')
+            ->orderBy('id_event')
             ->limit(self::RELATED_LIMIT)
             ->get();
     }

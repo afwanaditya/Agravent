@@ -145,7 +145,7 @@ class PortalTest extends AuthTestCase
         $this->get($url)->assertSee('Izin disetujui Dinas');
     }
 
-    public function test_related_events_prefer_same_month_then_same_category(): void
+    public function test_related_events_prefer_upcoming_then_same_month_then_same_category(): void
     {
         $this->travelTo('2027-04-01 09:00:00');
         $create = fn (string $name, string $date, array $attributes = []): Event => Event::factory()->create([
@@ -162,8 +162,13 @@ class PortalTest extends AuthTestCase
         $create('Draf', '2027-05-11', ['status_event' => 'draft']);
         $create('Batal', '2027-05-12', ['status_event' => 'dibatalkan']);
 
-        $related = $this->get(route('portal.event', $event))->assertOk()->viewData('relatedEvents');
-        $this->assertSame(['Sebulan', 'Sekategori', 'Sekategori selesai'], $related->pluck('nama_event')->all());
+        $page = $this->get(route('portal.event', $event))->assertOk()->assertDontSee('>Selesai<', false);
+        $this->assertSame(['Sebulan', 'Sekategori', 'Lainnya'], $page->viewData('relatedEvents')->pluck('nama_event')->all());
+
+        // Event selesai hanya mengisi tempat yang tersisa dan diberi badge.
+        Event::where('nama_event', 'Lainnya')->update(['status_event' => 'diarsipkan']);
+        $page = $this->get(route('portal.event', $event))->assertOk()->assertSeeInOrder(['Sekategori selesai', '>Selesai<'], false);
+        $this->assertSame(['Sebulan', 'Sekategori', 'Sekategori selesai'], $page->viewData('relatedEvents')->pluck('nama_event')->all());
     }
 
     public function test_cancellation_reason_is_cleared_when_event_is_published_again(): void
