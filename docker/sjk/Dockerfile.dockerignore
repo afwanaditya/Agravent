@@ -1,0 +1,26 @@
+# Hanya berkas yang dibutuhkan yang dikirim ke proses build; .env dan data lokal tidak pernah ikut.
+*
+!docker/sjk/nginx.conf
+!docker/sjk/php.ini
+!docker/sjk/entrypoint.sh
+!src
+**/.env
+**/.env.*
+src/.vercel
+src/auth.json
+src/node_modules
+src/vendor
+src/tests
+src/storage
+src/bootstrap/cache
+src/public/build
+src/public/hot
+src/public/storage
+src/public/fonts-manifest.dev.json
+src/database/*.sqlite*
+src/.phpunit*
+src/phpunit.xml
+src/Dockerfile
+src/Caddyfile
+src/vercel.json
+src/**/*.md

@@ -5,3 +5,5 @@ agravent-backup-*
 .vercel
 .env*
 *:Zone.Identifier
+.env.sjk
+!.env.sjk.example

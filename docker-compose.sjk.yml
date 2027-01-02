@@ -1,0 +1,120 @@
+# Infrastruktur Tugas Besar SJK: Web Server, Database Server, penyimpanan berkas, dan Nagios.
+# Terpisah dari docker-compose.yml (development) dan dari versi online (Vercel + Supabase).
+#   docker compose -f docker-compose.sjk.yml --env-file .env.sjk up -d --build
+name: agravent-sjk
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/sjk/Dockerfile
+      target: web
+    image: agravent-sjk-web
+    ports:
+      - "80:80"
+    networks: [sjk]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/sjk/Dockerfile
+      target: app
+    image: agravent-sjk-app
+    env_file: .env.sjk
+    environment:
+      # Dikunci di sini agar salah isi .env.sjk tidak bisa mengarahkan aplikasi ke database lain.
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_URL: ""
+      SUPABASE_S3_ENDPOINT: http://storage:9000
+      # Tidak dibutuhkan aplikasi.
+      MINIO_ROOT_USER: ""
+      MINIO_ROOT_PASSWORD: ""
+      NAGIOS_ADMIN_USER: ""
+      NAGIOS_ADMIN_PASSWORD: ""
+    # Tanpa ini, pencarian nama "db" saat container-nya mati tertahan belasan detik sebelum gagal.
+    dns_opt: ["timeout:1", "attempts:1"]
+    networks: [sjk]
+    depends_on:
+      db:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(@fsockopen(\"127.0.0.1\", 9000, $$e, $$s, 3) ? 0 : 1);'"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    restart: unless-stopped
+
+  # Port 5432 sengaja tidak dibuka ke host; hanya bisa diakses lewat jaringan internal.
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?isi di .env.sjk}
+      POSTGRES_USER: ${DB_USERNAME:?isi di .env.sjk}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?isi di .env.sjk}
+    volumes:
+      - sjk-db-data:/var/lib/postgresql/data
+    networks: [sjk]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  storage:
+    build: docker/sjk/minio
+    image: agravent-sjk-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?isi di .env.sjk}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?isi di .env.sjk}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - sjk-storage-data:/data
+    networks: [sjk]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  storage-init:
+    image: agravent-sjk-minio
+    pull_policy: never
+    command: ["siapkan-bucket"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?isi di .env.sjk}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?isi di .env.sjk}
+      APP_S3_KEY: ${SUPABASE_S3_KEY:?isi di .env.sjk}
+      APP_S3_SECRET: ${SUPABASE_S3_SECRET:?isi di .env.sjk}
+      BUCKET_PUBLIC: ${SUPABASE_S3_BUCKET_PUBLIC:-agravent-public}
+      BUCKET_PRIVATE: ${SUPABASE_S3_BUCKET_PRIVATE:-agravent-private}
+    networks: [sjk]
+    depends_on:
+      storage:
+        condition: service_healthy
+    restart: "no"
+
+networks:
+  sjk:
+
+volumes:
+  sjk-db-data:
+  sjk-storage-data:
